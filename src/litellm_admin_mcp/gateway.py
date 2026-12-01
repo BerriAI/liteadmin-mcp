@@ -1,5 +1,6 @@
 """Authenticated, non-retrying calls to a fixed LiteLLM management API."""
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import json
 import re
@@ -39,6 +40,11 @@ class AdminError(Exception):
 class Authorization:
     principal: str
     tools: frozenset[str]
+    allow_snapshots: bool = False
+    changed_by: str | None = None
+
+
+Authorizer = Callable[[str, str | None, str | None], Awaitable[Authorization]]
 
 
 def valid_credential(value: str) -> str:
@@ -79,7 +85,9 @@ def safe_result(value: Any, credential: str) -> Any:
 
 
 class Gateway:
-    def __init__(self, config: Config, client: httpx2.AsyncClient | None = None):
+    def __init__(self, config: Config, client: httpx2.AsyncClient | None = None, *,
+                 authorizer: Authorizer | None = None):
+        self.authorizer = authorizer
         self.config = config
         self.client = client
         self._owns_client = client is None
@@ -128,6 +136,11 @@ class Gateway:
 
     async def _authorization(self, credential: str, *, tool: str | None = None,
                              path: str | None = None) -> Authorization:
+        if self.authorizer is not None:
+            authorization = await self.authorizer(valid_credential(credential), tool, path)
+            if tool is not None and tool not in authorization.tools:
+                raise AdminError("This credential is not allowed to use this admin tool.", 403)
+            return authorization
         try:
             params = {"admin_mcp": "true"}
             if tool is not None:
@@ -151,7 +164,7 @@ class Gateway:
             raise AdminError("Gateway cannot verify this credential's admin permissions; upgrade LiteLLM.", 403)
         if tool is not None and permissions.get("action_allowed") is not True:
             raise AdminError("This credential is not allowed to use this admin tool.", 403)
-        return Authorization(user["user_id"], frozenset(permissions["tools"]))
+        return Authorization(user["user_id"], frozenset(permissions["tools"]), True, user["user_id"])
 
     async def tools(self, credential: str) -> dict[str, types.Tool]:
         authorization = await self._authorization(credential)
@@ -164,6 +177,8 @@ class Gateway:
                 "description": tool.description + " Call describe_admin_tool for the complete argument schema before use."})
                 if self.config.schema_mode == "discovery" else tool)
         for name, (schema, description) in HELPERS.items():
+            if name == "read_admin_result" and not authorization.allow_snapshots:
+                continue
             visible[name] = types.Tool(name=name, description=description, inputSchema=schema,
                 annotations=types.ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
         return visible
@@ -235,8 +250,11 @@ class Gateway:
 
     async def _verify(self, credential: str, principal: str, *, tool: str | None = None,
                       path: str | None = None):
-        if (await self._authorization(credential, tool=tool, path=path)).principal != principal:
+        authorization = await self._authorization(credential, tool=tool, path=path)
+        if authorization.principal != principal:
             raise AdminError("Admin identity changed during the request. Inspect gateway state before retrying.", 403)
+
+        return authorization
 
     def _view(self, name: str, value: Any, credential: str, principal: str, view: str,
               path: str | None = None) -> Any:
@@ -253,9 +271,9 @@ class Gateway:
                 if target not in available:
                     raise AdminError("This tool is not enabled for this connector.", 403)
                 result = available[target].model_dump(by_alias=True, exclude_none=True, mode="json")
-                await self._verify(credential, principal, tool=target)
+                authorization = await self._verify(credential, principal, tool=target)
                 return self._view("schema:" + target, result, credential, principal,
-                                  arguments.get("response", {}).get("view", "full"))
+                                  arguments.get("response", {}).get("view", "full") if authorization.allow_snapshots else "full")
             token = arguments["result_id"]
             item = self.results.get(token, credential, principal)
             if item.source.removeprefix("schema:") not in available:
@@ -266,7 +284,9 @@ class Gateway:
                 result = select(json.loads(item.raw), arguments.get("path", ""))
             else:
                 result = page(item, token, **{k: v for k, v in arguments.items() if k not in {"result_id", "view"}})
-            await self._verify(credential, principal, tool=item.source.removeprefix("schema:"), path=item.route)
+            authorization = await self._verify(credential, principal, tool=item.source.removeprefix("schema:"), path=item.route)
+            if not authorization.allow_snapshots:
+                raise AdminError("Saved results are unavailable for this identity.", 403)
             return result
         except ResultError as exc:
             raise AdminError(str(exc), 404) from None
@@ -285,7 +305,7 @@ class Gateway:
                 continue
             for part in value if isinstance(value, list) else [value]:
                 query.append((field, json.dumps(part) if isinstance(part, (dict, bool)) else str(part)))
-        body, headers = {}, {"litellm-changed-by": principal}
+        body, headers = {}, {}
         if "body" in arguments:
             if arguments["body"] is None:
                 # httpx's json=None means "no body", not the JSON value null.
@@ -293,9 +313,11 @@ class Gateway:
                 headers["Content-Type"] = "application/json"
             else:
                 body = {"json": arguments["body"]}
-        await self._verify(credential, principal, tool=name, path=path)
+        authorization = await self._verify(credential, principal, tool=name, path=path)
+        if authorization.changed_by is not None:
+            headers["litellm-changed-by"] = authorization.changed_by
         result = await self._request(item.method, path, credential, params=query, **body,
             read_only=item.read_only, max_bytes=MAX_RESULT_BYTES,
             headers=headers)
-        await self._verify(credential, principal, tool=name, path=path)
-        return self._view(name, safe_result(result, credential), credential, principal, view, path=path)
+        authorization = await self._verify(credential, principal, tool=name, path=path)
+        return self._view(name, safe_result(result, credential), credential, principal, view if authorization.allow_snapshots else "full", path=path)

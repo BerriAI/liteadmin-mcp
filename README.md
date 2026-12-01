@@ -311,3 +311,5 @@ reasoning quality.
 
 MIT. See [LICENSE](LICENSE). The initial tool inventory and authorization behavior
 were extracted from Berri AI's LiteLLM Admin Agent.
+
+Embedded gateways can supply an authorization callback when constructing the connector. The gateway authenticates each caller and receives their original bearer credential on each management API call. Scoped callers receive results inline.

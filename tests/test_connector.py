@@ -187,3 +187,46 @@ async def test_shared_http_client_never_replays_another_callers_gateway_cookie(s
         for key in ("alice-admin", "bob-admin"):
             await gateway.call("create_key", {"body": {"key_alias": key}}, key)
     assert len(stub.writes) == 2
+
+
+async def test_hosted_authorizer_preserves_service_key_and_returns_scoped_results_inline():
+    from litellm_admin_mcp.gateway import AdminError, Authorization
+
+    async def authorize(credential, tool, path):
+        assert credential == "team-key"
+        if path and path != "/key/list":
+            raise AdminError("Denied", 403)
+        return Authorization("service:alpha", frozenset({"list_keys"}))
+
+    def upstream(request):
+        assert request.headers["authorization"] == "Bearer team-key"
+        if request.url.path == "/openapi.json":
+            return httpx2.Response(200, json=SPEC)
+        assert request.url.path == "/key/list"
+        assert "litellm-changed-by" not in request.headers
+        return httpx2.Response(200, json={"keys": ["k" * 16000]})
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(upstream)) as client:
+        gateway = Gateway(Config(base_url="http://localhost"), client, authorizer=authorize)
+        assert set(await gateway.tools("team-key")) == {"list_keys", "describe_admin_tool"}
+        result = await gateway.call("list_keys", {"response": {"view": "compact"}}, "team-key")
+        assert result == {"keys": ["k" * 16000]}
+        with pytest.raises(AdminError, match="not allowed"):
+            await gateway.call("add_model", {}, "team-key")
+
+
+async def test_saved_response_cannot_be_read_after_admin_becomes_scoped(stub):
+    from litellm_admin_mcp.gateway import AdminError, Authorization
+
+    snapshots = True
+
+    async def authorize(credential, tool, path):
+        return Authorization("alice", frozenset({"list_keys"}), snapshots, "alice-admin")
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(stub.handle)) as client:
+        gateway = Gateway(Config(base_url="http://localhost"), client, authorizer=authorize)
+        stub.keys = ["x" * 20000]
+        compact = await gateway.call("list_keys", {"response": {"view": "compact"}}, "alice-admin")
+        snapshots = False
+        with pytest.raises(AdminError, match="Saved results are unavailable"):
+            await gateway.call("read_admin_result", {"result_id": compact["result_id"]}, "alice-admin")

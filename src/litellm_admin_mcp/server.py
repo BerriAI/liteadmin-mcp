@@ -46,10 +46,10 @@ def create_server(gateway: Gateway, *, http: bool = False) -> Server:
     return Server("litellm-admin-mcp", version=__version__,
         instructions="Use these tools for the connected LiteLLM gateway's virtual keys, teams and members, budgets, "
         "model deployments, spending, activity and request logs. Search for these tools when the user asks to inspect "
-        "or administer those resources. A current proxy-admin identity is required. Make changes only when requested. "
+        "or administer those resources. Each operation requires permission on the connected gateway. Make changes only when requested. "
         "Discover exact tool schemas; arguments are grouped under body, query and path. "
         "In discovery schema mode, call describe_admin_tool before using an operation; it returns ALL supported arguments. "
-        "response.view=compact keeps small results whole and indexes large results. An incomplete preview is not an empty or complete result. "
+        "When read_admin_result is available, response.view=compact indexes large results. Otherwise results arrive inline. An incomplete preview is not an empty or complete result. "
         "Use read_admin_result with returned paths/next arguments for every relevant omitted field; full reads preserve all original data. "
         "Never re-execute a write to change its response view. New virtual keys are always delivered inline. "
         "Look up resource identifiers before making changes and verify changes afterward. "
