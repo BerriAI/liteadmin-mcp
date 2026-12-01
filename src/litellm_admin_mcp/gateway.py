@@ -141,6 +141,11 @@ class Gateway:
             if tool is not None and tool not in authorization.tools:
                 raise AdminError("This credential is not allowed to use this admin tool.", 403)
             return authorization
+        return await self.authorize_admin(credential, tool=tool, path=path)
+
+    async def authorize_admin(self, credential: str, *, tool: str | None = None,
+                              path: str | None = None) -> Authorization:
+        """Check the current proxy-admin role and route grant through the management API."""
         try:
             params = {"admin_mcp": "true"}
             if tool is not None:
