@@ -230,7 +230,8 @@ class Gateway:
     async def call(self, name: str, arguments: dict, credential: str) -> Any:
         # No redundant call to tools(): execution and disclosure each have a
         # fresh authorization check. Roles/identities are never cached.
-        authorization = await self._authorization(credential)
+        operation = name if self.authorizer is not None and name in BY_NAME else None
+        authorization = await self._authorization(credential, tool=operation)
         principal = authorization.principal
         loaded_at = self._loaded_at
         available = await self._load_tools(credential)
@@ -244,6 +245,8 @@ class Gateway:
         except jsonschema.ValidationError as exc:
             location = "/" + "/".join(str(p) for p in exc.absolute_path)
             raise AdminError(f"Arguments do not match the complete tool schema at {location}. Use describe_admin_tool for all accepted fields.") from None
+        if name == "describe_admin_tool" and arguments["name"] not in authorization.tools:
+            raise AdminError("This credential is not allowed to use this admin tool.", 403)
         if name in HELPERS:
             return await self._helper(name, arguments, credential, principal, available)
         if loaded_at != self._loaded_at:
