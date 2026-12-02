@@ -121,23 +121,9 @@ class Gateway:
             async with self.client.stream(method, self.config.base_url + path,
                     headers={"Authorization": "Bearer " + valid_credential(credential), "Cookie": "", **kwargs.pop("headers", {})},
                     follow_redirects=False, **kwargs) as result:
-                if result.status_code == 403 and path == "/user/info":
-                    # The gateway authenticated this key but its allowed_routes exclude
-                    # the identity probe. Other denials (including blocked users) stay denials.
-                    raw = bytearray()
-                    async for chunk in result.aiter_bytes():
-                        raw.extend(chunk)
-                        if len(raw) > 8192:
-                            break
-                    if len(raw) <= 8192:
-                        try:
-                            detail = json.loads(raw).get("detail")
-                        except (ValueError, AttributeError, UnicodeError):
-                            detail = None
-                        if (isinstance(detail, str)
-                                and detail.startswith("Virtual key is not allowed to call this route. Only allowed to call routes: ")
-                                and detail.endswith(". Tried to call route: /user/info")):
-                            raise _ProfileRouteDenied("Gateway denied access to the caller profile.", 403)
+                if (path == "/user/info" and result.status_code == 403
+                        and result.headers.get("x-litellm-error-code") == "key_route_not_allowed"):
+                    raise _ProfileRouteDenied("Gateway denied access to the caller profile.", 403)
                 if not 200 <= result.status_code < 300:
                     raise AdminError(f"Gateway returned HTTP {result.status_code}." + uncertain, result.status_code)
                 chunks, size = [], 0

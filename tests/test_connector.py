@@ -236,9 +236,10 @@ async def test_saved_response_cannot_be_read_after_admin_becomes_scoped(stub):
 async def test_profile_forbidden_only_accepts_gateway_route_restriction(stub, restricted):
     def handle(req):
         if req.url.path == "/user/info":
-            reason = ("Virtual key is not allowed to call this route. Only allowed to call routes: "
-                      "['/key/list']. Tried to call route: /user/info") if restricted else "User is blocked"
-            return httpx2.Response(403, json={"detail": reason})
+            if restricted:
+                return httpx2.Response(403, headers={"x-litellm-error-code": "key_route_not_allowed"})
+            return httpx2.Response(403, json={"detail": "Virtual key is not allowed to call this route. "
+                                              "Only allowed to call routes: ['/key/list']. Tried to call route: /user/info"})
         if req.url.path == "/key/list":
             assert req.headers["authorization"] == "Bearer restricted"
             assert "litellm-changed-by" not in req.headers
