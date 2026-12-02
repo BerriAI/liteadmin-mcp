@@ -59,7 +59,7 @@ def create_server(gateway: Gateway, *, http: bool = False) -> Server:
         on_list_tools=list_tools, on_call_tool=call_tool)
 
 
-class RequireAdmin:
+class RequireGatewayCredential:
     def __init__(self, app, gateway):
         self.app, self.gateway = app, gateway
 
@@ -100,5 +100,5 @@ def create_http_app(gateway: Gateway):
         async with gateway, original_lifespan(app):
             yield
     app.router.lifespan_context = lifespan
-    app.add_middleware(RequireAdmin, gateway=gateway)
+    app.add_middleware(RequireGatewayCredential, gateway=gateway)
     return app

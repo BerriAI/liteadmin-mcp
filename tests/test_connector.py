@@ -46,12 +46,12 @@ async def test_policy_blocks_hidden_write_even_when_called_directly(stub, option
     assert not stub.writes
 
 
-async def test_unverified_user_cannot_discover_or_call(stub):
+async def test_scoped_user_discovers_tools_and_gateway_denies_write(stub):
     async with session_for(stub, api_key="viewer") as session:
-        with pytest.raises(MCPError):
-            await session.list_tools()
+        names = {t.name for t in (await session.list_tools()).tools}
+        assert "create_key" in names and "read_admin_result" not in names
         assert (await session.call_tool("create_key", {"body": {"key_alias": "forbidden"}})).is_error
-    assert all(r.url.path == "/user/info" for r in stub.requests)
+    assert any(r.url.path == "/key/generate" for r in stub.requests)
 
 
 @pytest.mark.parametrize("arguments", [{}, {"body": {}}, {"body": {"key_alias": 7}}, {"body": {"key_alias": "a"}, "headers": {"Authorization": "spoof"}}])
@@ -230,3 +230,28 @@ async def test_saved_response_cannot_be_read_after_admin_becomes_scoped(stub):
         snapshots = False
         with pytest.raises(AdminError, match="Saved results are unavailable"):
             await gateway.call("read_admin_result", {"result_id": compact["result_id"]}, "alice-admin")
+
+
+@pytest.mark.parametrize("restricted", [True, False])
+async def test_profile_forbidden_only_accepts_gateway_route_restriction(stub, restricted):
+    def handle(req):
+        if req.url.path == "/user/info":
+            reason = ("Virtual key is not allowed to call this route. Only allowed to call routes: "
+                      "['/key/list']. Tried to call route: /user/info") if restricted else "User is blocked"
+            return httpx2.Response(403, json={"detail": reason})
+        if req.url.path == "/key/list":
+            assert req.headers["authorization"] == "Bearer restricted"
+            assert "litellm-changed-by" not in req.headers
+            return httpx2.Response(200, json={"keys": []})
+        return stub.handle(req)
+
+    from litellm_admin_mcp.gateway import AdminError
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as client:
+        gateway = Gateway(Config("https://gateway.example.com"), client)
+        if restricted:
+            assert "read_admin_result" not in await gateway.tools("restricted")
+            assert await gateway.call("list_keys", {}, "restricted") == {"keys": []}
+        else:
+            with pytest.raises(AdminError) as exc:
+                await gateway.tools("restricted")
+            assert exc.value.status == 403

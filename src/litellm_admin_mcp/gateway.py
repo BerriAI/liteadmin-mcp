@@ -2,6 +2,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+import hashlib
 import json
 import re
 import time
@@ -36,6 +37,10 @@ class AdminError(Exception):
         self.status = status
 
 
+class _ProfileRouteDenied(AdminError):
+    pass
+
+
 @dataclass(frozen=True)
 class Authorization:
     principal: str
@@ -49,7 +54,7 @@ Authorizer = Callable[[str, str | None, str | None], Awaitable[Authorization]]
 
 def valid_credential(value: str) -> str:
     if not value or len(value) > 8192 or any(not 33 <= ord(c) <= 126 for c in value):
-        raise AdminError("A personal LiteLLM admin credential is required.", 401)
+        raise AdminError("A LiteLLM bearer credential is required.", 401)
     return value
 
 
@@ -116,6 +121,23 @@ class Gateway:
             async with self.client.stream(method, self.config.base_url + path,
                     headers={"Authorization": "Bearer " + valid_credential(credential), "Cookie": "", **kwargs.pop("headers", {})},
                     follow_redirects=False, **kwargs) as result:
+                if result.status_code == 403 and path == "/user/info":
+                    # The gateway authenticated this key but its allowed_routes exclude
+                    # the identity probe. Other denials (including blocked users) stay denials.
+                    raw = bytearray()
+                    async for chunk in result.aiter_bytes():
+                        raw.extend(chunk)
+                        if len(raw) > 8192:
+                            break
+                    if len(raw) <= 8192:
+                        try:
+                            detail = json.loads(raw).get("detail")
+                        except (ValueError, AttributeError, UnicodeError):
+                            detail = None
+                        if (isinstance(detail, str)
+                                and detail.startswith("Virtual key is not allowed to call this route. Only allowed to call routes: ")
+                                and detail.endswith(". Tried to call route: /user/info")):
+                            raise _ProfileRouteDenied("Gateway denied access to the caller profile.", 403)
                 if not 200 <= result.status_code < 300:
                     raise AdminError(f"Gateway returned HTTP {result.status_code}." + uncertain, result.status_code)
                 chunks, size = [], 0
@@ -141,11 +163,23 @@ class Gateway:
             if tool is not None and tool not in authorization.tools:
                 raise AdminError("This credential is not allowed to use this admin tool.", 403)
             return authorization
-        return await self.authorize_admin(credential, tool=tool, path=path)
+        try:
+            return await self._profile_authorization(credential, tool, path, standalone=True)
+        except _ProfileRouteDenied:
+            return self._scoped_authorization(credential)
+
+    @staticmethod
+    def _scoped_authorization(credential: str) -> Authorization:
+        digest = hashlib.sha256(credential.encode()).hexdigest()
+        return Authorization("scoped:" + digest, frozenset(BY_NAME))
 
     async def authorize_admin(self, credential: str, *, tool: str | None = None,
                               path: str | None = None) -> Authorization:
         """Check the current proxy-admin role and route grant through the management API."""
+        return await self._profile_authorization(credential, tool, path, standalone=False)
+
+    async def _profile_authorization(self, credential: str, tool: str | None, path: str | None,
+                                     *, standalone: bool) -> Authorization:
         try:
             params = {"admin_mcp": "true"}
             if tool is not None:
@@ -156,12 +190,23 @@ class Gateway:
         except AdminError as exc:
             if exc.status != 404:
                 raise
+            if standalone:
+                # A team-owned key can be active without a personal user profile.
+                own_key = await self._request("GET", "/key/info", credential)
+                info = own_key.get("info") if isinstance(own_key, dict) else None
+                if (isinstance(info, dict) and info.get("status") == "active"
+                        and info.get("team_id") and info.get("user_id") is None):
+                    return self._scoped_authorization(credential)
             data = None
         user = data.get("user_info") if isinstance(data, dict) else None
-        if (not isinstance(user, dict) or user.get("user_role") != "proxy_admin"
+        if (not isinstance(user, dict)
                 or not isinstance(user.get("user_id"), str) or not user["user_id"]
                 or data.get("user_id") != user["user_id"] or user.get("blocked")
                 or user.get("deleted") or user.get("is_active") is False):
+            raise AdminError("Only current LiteLLM proxy admins may use these tools.", 403)
+        if user.get("user_role") != "proxy_admin":
+            if standalone and user.get("user_role"):
+                return self._scoped_authorization(credential)
             raise AdminError("Only current LiteLLM proxy admins may use these tools.", 403)
         permissions = data.get("admin_mcp_permissions")
         if (not isinstance(permissions, dict) or not isinstance(permissions.get("tools"), list)

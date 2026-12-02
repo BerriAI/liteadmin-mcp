@@ -4,10 +4,10 @@ The server targets one operator-configured gateway. A tool cannot change that
 target, invent an administrative route, forward arbitrary headers, or follow an
 HTTP redirect. It exposes only reviewed operations present in the gateway's spec.
 
-Local stdio runs with the administrator's configured gateway credential. Hosted
+Local stdio runs with the caller's configured gateway credential. Hosted
 HTTP requests require each caller's own bearer credential; the server refuses
-to start HTTP mode with a process-wide gateway key. The gateway's live proxy-admin
-role is checked for discovery, before execution and before returning results.
+to start HTTP mode with a process-wide gateway key. The gateway enforces permissions for the forwarded credential on every tool operation.
+A current proxy-admin role is required for saved results.
 The caller's own key remains the execution identity and audit actor.
 
 The gateway evaluates the authenticated credential's route permissions and returns

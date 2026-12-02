@@ -3,18 +3,15 @@
 Connect an agent to your LiteLLM gateway to create keys, add model deployments,
 manage teams and budgets, and inspect spending.
 
-**Currently, this MCP requires a `proxy_admin` identity for all tools, including read-only tools.**
+Use your own LiteLLM virtual key or JWT. For non-admin callers the standalone connector
+lists operator-enabled tools and forwards the caller's credential to each management
+endpoint. The gateway checks the operation and resource. Seeing a tool in discovery
+does not grant access to its data. Non-admin results are returned inline.
+Proxy admins can also read their own saved results while their role and route grants remain active.
 
-The connector also checks the authenticated credential's current route permissions
-before each action and before returning results. Restricted virtual keys only see
-tools their routes permit. Full Access keys (`allowed_routes` unset or empty) keep
-their existing access, and SSO sessions retain the user's role-based access.
-The gateway must support the `admin_mcp_permissions` response from
-`/user/info?admin_mcp=true`; older gateways are rejected rather than falling back to
-an owner-role check. Upgrade the gateway before updating this connector.
-
-This is a standalone MCP server. It calls your gateway's management API using
-your own proxy-admin credential. Your MCP client supplies the agent and model.
+The connector checks the caller through `/user/info?admin_mcp=true`. Gateway JWT
+auto-registration, when configured, applies to that request. Upgrade the gateway
+before updating the connector.
 
 ## Connect from a local MCP client
 
@@ -36,7 +33,7 @@ server to a client that supports local MCP processes:
       ],
       "env": {
         "LITELLM_BASE_URL": "https://your-gateway.example.com",
-        "LITELLM_API_KEY": "<your-personal-proxy-admin-key>"
+        "LITELLM_API_KEY": "<your-virtual-key-or-jwt>"
       }
     }
   }
@@ -240,16 +237,15 @@ own personal gateway credential:
   "mcpServers": {
     "litellm-admin": {
       "url": "https://admin-mcp.example.com/mcp",
-      "headers": {"Authorization": "Bearer <your-personal-proxy-admin-key>"}
+      "headers": {"Authorization": "Bearer <your-virtual-key-or-jwt>"}
     }
   }
 }
 ```
 
 Client configuration varies; use a client that supports Streamable HTTP and
-bearer headers. This release uses API-key authentication, not a browser OAuth
-installation flow. Admin status is checked against the gateway on every request
-and before releasing tool results. No shared admin credential is stored by the
+bearer headers. Send a gateway virtual key or JWT as the bearer credential.
+The gateway checks access to the requested resource. No shared admin credential is stored by the
 HTTP service.
 
 Docker is also supported:
