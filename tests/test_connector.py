@@ -46,12 +46,12 @@ async def test_policy_blocks_hidden_write_even_when_called_directly(stub, option
     assert not stub.writes
 
 
-async def test_unverified_user_cannot_discover_or_call(stub):
+async def test_scoped_user_discovers_tools_and_gateway_denies_write(stub):
     async with session_for(stub, api_key="viewer") as session:
-        with pytest.raises(MCPError):
-            await session.list_tools()
+        names = {t.name for t in (await session.list_tools()).tools}
+        assert "create_key" in names and "read_admin_result" not in names
         assert (await session.call_tool("create_key", {"body": {"key_alias": "forbidden"}})).is_error
-    assert all(r.url.path == "/user/info" for r in stub.requests)
+    assert any(r.url.path == "/key/generate" for r in stub.requests)
 
 
 @pytest.mark.parametrize("arguments", [{}, {"body": {}}, {"body": {"key_alias": 7}}, {"body": {"key_alias": "a"}, "headers": {"Authorization": "spoof"}}])
@@ -187,3 +187,72 @@ async def test_shared_http_client_never_replays_another_callers_gateway_cookie(s
         for key in ("alice-admin", "bob-admin"):
             await gateway.call("create_key", {"body": {"key_alias": key}}, key)
     assert len(stub.writes) == 2
+
+
+async def test_hosted_authorizer_preserves_service_key_and_returns_scoped_results_inline():
+    from litellm_admin_mcp.gateway import AdminError, Authorization
+
+    async def authorize(credential, tool, path):
+        assert credential == "team-key"
+        if path and path != "/key/list":
+            raise AdminError("Denied", 403)
+        return Authorization("service:alpha", frozenset({"list_keys"}))
+
+    def upstream(request):
+        assert request.headers["authorization"] == "Bearer team-key"
+        if request.url.path == "/openapi.json":
+            return httpx2.Response(200, json=SPEC)
+        assert request.url.path == "/key/list"
+        assert "litellm-changed-by" not in request.headers
+        return httpx2.Response(200, json={"keys": ["k" * 16000]})
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(upstream)) as client:
+        gateway = Gateway(Config(base_url="http://localhost"), client, authorizer=authorize)
+        assert set(await gateway.tools("team-key")) == {"list_keys", "describe_admin_tool"}
+        result = await gateway.call("list_keys", {"response": {"view": "compact"}}, "team-key")
+        assert result == {"keys": ["k" * 16000]}
+        with pytest.raises(AdminError, match="not allowed"):
+            await gateway.call("add_model", {}, "team-key")
+
+
+async def test_saved_response_cannot_be_read_after_admin_becomes_scoped(stub):
+    from litellm_admin_mcp.gateway import AdminError, Authorization
+
+    snapshots = True
+
+    async def authorize(credential, tool, path):
+        return Authorization("alice", frozenset({"list_keys"}), snapshots, "alice-admin")
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(stub.handle)) as client:
+        gateway = Gateway(Config(base_url="http://localhost"), client, authorizer=authorize)
+        stub.keys = ["x" * 20000]
+        compact = await gateway.call("list_keys", {"response": {"view": "compact"}}, "alice-admin")
+        snapshots = False
+        with pytest.raises(AdminError, match="Saved results are unavailable"):
+            await gateway.call("read_admin_result", {"result_id": compact["result_id"]}, "alice-admin")
+
+
+@pytest.mark.parametrize("restricted", [True, False])
+async def test_profile_forbidden_only_accepts_gateway_route_restriction(stub, restricted):
+    def handle(req):
+        if req.url.path == "/user/info":
+            if restricted:
+                return httpx2.Response(403, headers={"x-litellm-error-code": "key_route_not_allowed"})
+            return httpx2.Response(403, json={"detail": "Virtual key is not allowed to call this route. "
+                                              "Only allowed to call routes: ['/key/list']. Tried to call route: /user/info"})
+        if req.url.path == "/key/list":
+            assert req.headers["authorization"] == "Bearer restricted"
+            assert "litellm-changed-by" not in req.headers
+            return httpx2.Response(200, json={"keys": []})
+        return stub.handle(req)
+
+    from litellm_admin_mcp.gateway import AdminError
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as client:
+        gateway = Gateway(Config("https://gateway.example.com"), client)
+        if restricted:
+            assert "read_admin_result" not in await gateway.tools("restricted")
+            assert await gateway.call("list_keys", {}, "restricted") == {"keys": []}
+        else:
+            with pytest.raises(AdminError) as exc:
+                await gateway.tools("restricted")
+            assert exc.value.status == 403
