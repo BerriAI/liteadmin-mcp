@@ -57,10 +57,15 @@ class StubGateway:
         self.denied_tools = set()
         self.denied_paths = set()
         self.admins = {"alice-admin", "bob-admin"}
+        self.members = {"viewer"}
 
     def handle(self, request):
         self.requests.append(request)
         token = request.headers.get("authorization", "").removeprefix("Bearer ")
+        if token == "invalid":
+            return httpx2.Response(401, json={})
+        if request.url.path == "/key/info" and token == "team-key":
+            return httpx2.Response(404, json={})
         if request.url.path == "/user/info" and token == "team-key":
             return httpx2.Response(404, json={"error": {"message": "User None not found"}})
         if request.url.path == "/user/info":
@@ -76,6 +81,9 @@ class StubGateway:
             })
         if request.url.path == "/openapi.json":
             return httpx2.Response(200, json=self.spec)
+        if token in self.members:
+            assert "litellm-changed-by" not in request.headers
+            return httpx2.Response(403, json={})
         assert token in self.admins
         assert request.headers["litellm-changed-by"] == token
         if request.method != "GET":

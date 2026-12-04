@@ -45,8 +45,7 @@ async def test_streamable_http_rejects_anonymous_and_keeps_callers_separate(stub
             async with httpx2.AsyncClient() as anonymous:
                 assert (await anonymous.get(base + "/healthz")).status_code == 200
                 assert (await anonymous.post(base + "/mcp", json={})).status_code == 401
-                assert (await anonymous.post(base + "/mcp", json={}, headers={"Authorization": "Bearer viewer"})).status_code == 403
-                assert (await anonymous.post(base + "/mcp", json={}, headers={"Authorization": "Bearer team-key"})).status_code == 403
+                assert (await anonymous.post(base + "/mcp", json={}, headers={"Authorization": "Bearer invalid"})).status_code == 401
             for credential in ("alice-admin", "bob-admin"):
                 async with httpx2.AsyncClient(headers={"Authorization": "Bearer " + credential}) as client:
                     async with streamable_http_client(base + "/mcp", http_client=client) as (read, write):
@@ -96,5 +95,5 @@ def test_stdio_start_with_a_malformed_key_says_why():
     started = subprocess.run([sys.executable, "-m", "litellm_admin_mcp"], capture_output=True, text=True, timeout=30, env={
         **os.environ, "LITELLM_BASE_URL": "https://gateway.example.com", "LITELLM_API_KEY": "pasted with spaces"})
     assert started.returncode == 1
-    assert "A personal LiteLLM admin credential is required." in started.stderr
+    assert "A LiteLLM bearer credential is required." in started.stderr
     assert "pasted with spaces" not in started.stderr

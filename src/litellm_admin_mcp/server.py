@@ -22,7 +22,7 @@ from .signin import ELSEWHERE, LINK_AFTER_SECONDS, BrowserSignIn, Pending
 SIGN_IN = types.Tool(name="sign_in", inputSchema={"type": "object", "properties": {"callback_url": {"type": "string",
     "description": "Only when the browser that approved the sign-in runs on another computer: the full address of the "
     "page it opened after approval, which does not load."}}, "additionalProperties": False},
-    description="Sign in to the LiteLLM gateway as a proxy admin through the browser, as the first admin tool call "
+    description="Sign in to the LiteLLM gateway through the browser, as the first admin tool call "
     f"also does instead of running. Waits up to {LINK_AFTER_SECONDS} seconds for approval in the browser window it "
     "opens, and otherwise returns the sign-in link to show the user.",
     annotations=types.ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
@@ -78,8 +78,8 @@ def create_server(gateway: Gateway, *, http: bool = False, sign_in: BrowserSignI
                              "this change.", failure.status)
         await sign_in.forget(key)
         await announcer(context)()
-        raise AdminError(f"{failure} The saved LiteLLM sign-in was removed; call sign_in to sign in again with a "
-                         "proxy-admin account.", failure.status)
+        raise AdminError(f"{failure} The saved LiteLLM sign-in was removed; call sign_in to sign in again.",
+                         failure.status)
 
     async def signed_in(context, callback_url, tool=SIGN_IN.name):
         deadline = asyncio.get_running_loop().time() + sign_in.answer_within
@@ -90,16 +90,17 @@ def create_server(gateway: Gateway, *, http: bool = False, sign_in: BrowserSignI
             key = await sign_in.settled(found) if isinstance(found, Pending) else found
             if key is None:
                 return f"{found.link}, then call {tool} again.{ELSEWHERE}"
-        principal = await authenticated(context, key, gateway.authorize)
+        authorization = await authenticated(context, key, gateway.authorize)
         loading = asyncio.ensure_future(authenticated(context, key, gateway.tools))
         loading.add_done_callback(lambda done: done.cancelled() or done.exception())
         with suppress(TimeoutError):
             async with asyncio.timeout_at(deadline):
                 await asyncio.shield(loading)
         await announcer(context)()
+        account = f" as {authorization.changed_by}" if authorization.changed_by else ""
         if tool != SIGN_IN.name:
-            return f"Signed in to LiteLLM as {principal}. {tool} has not run yet; call it again."
-        return f"Signed in to LiteLLM as {principal}. The gateway's admin tools are now listed."
+            return f"Signed in to LiteLLM{account}. {tool} has not run yet; call it again."
+        return f"Signed in to LiteLLM{account}. The gateway's admin tools are now listed."
 
     def signed_out_tools():
         return types.ListToolsResult(tools=[SIGN_IN, *gateway.offline_tools().values()])
@@ -134,10 +135,10 @@ def create_server(gateway: Gateway, *, http: bool = False, sign_in: BrowserSignI
     return Server("litellm-admin-mcp", version=__version__,
         instructions="Use these tools for the connected LiteLLM gateway's virtual keys, teams and members, budgets, "
         "model deployments, spending, activity and request logs. Search for these tools when the user asks to inspect "
-        "or administer those resources. A current proxy-admin identity is required. Make changes only when requested. "
+        "or administer those resources. Each operation requires permission on the connected gateway. Make changes only when requested. "
         "Discover exact tool schemas; arguments are grouped under body, query and path. "
         "In discovery schema mode, call describe_admin_tool before using an operation; it returns ALL supported arguments. "
-        "response.view=compact keeps small results whole and indexes large results. An incomplete preview is not an empty or complete result. "
+        "When read_admin_result is available, response.view=compact indexes large results. Otherwise results arrive inline. An incomplete preview is not an empty or complete result. "
         "Use read_admin_result with returned paths/next arguments for every relevant omitted field; full reads preserve all original data. "
         "Never re-execute a write to change its response view. New virtual keys are always delivered inline. "
         "Look up resource identifiers before making changes and verify changes afterward. "
@@ -150,7 +151,7 @@ def create_server(gateway: Gateway, *, http: bool = False, sign_in: BrowserSignI
         on_subscriptions_listen=ListenHandler(changes) if sign_in is not None else None)
 
 
-class RequireAdmin:
+class RequireGatewayCredential:
     def __init__(self, app, gateway):
         self.app, self.gateway = app, gateway
 
@@ -191,5 +192,5 @@ def create_http_app(gateway: Gateway):
         async with gateway, original_lifespan(app):
             yield
     app.router.lifespan_context = lifespan
-    app.add_middleware(RequireAdmin, gateway=gateway)
+    app.add_middleware(RequireGatewayCredential, gateway=gateway)
     return app

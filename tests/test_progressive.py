@@ -209,7 +209,7 @@ async def test_revocation_during_result_read_suppresses_snapshot(stub):
             stub.revoked.add("alice-admin")
             return item
         gateway.results.get = get
-        with pytest.raises(AdminError, match="proxy admins"):
+        with pytest.raises(AdminError, match="identity changed"):
             await gateway.call("read_admin_result", result["full_read"], "alice-admin")
 
 

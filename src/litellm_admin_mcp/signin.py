@@ -169,7 +169,7 @@ class Pending:
 
     @property
     def link(self) -> str:
-        return f"Sign in to LiteLLM as a proxy admin by opening {self.url} in a browser"
+        return f"Sign in to LiteLLM by opening {self.url} in a browser"
 
 
 class BrowserSignIn:

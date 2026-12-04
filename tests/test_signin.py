@@ -39,6 +39,7 @@ class SignInGateway(StubGateway):
         self.codes = {}
         self.refresh_tokens = {}
         self.rejected = set()
+        self.blocked = set()
         self.revocations = []
         self.revocation_status = 200
         self.non_admin_sign_ins = 0
@@ -78,6 +79,10 @@ class SignInGateway(StubGateway):
         if request.url.path == "/user/info" and token in self.rejected:
             self.requests.append(request)
             return httpx2.Response(401, json={"error": {"message": "Authentication Error"}})
+        if request.url.path == "/user/info" and token in self.blocked:
+            self.requests.append(request)
+            return httpx2.Response(200, json={
+                "user_id": token, "user_info": {"user_id": token, "user_role": "proxy_admin", "blocked": True}})
         return super().handle(request)
 
     def approve(self, url, error=None):
@@ -110,6 +115,7 @@ class SignInGateway(StubGateway):
         access, refresh = f"signed-in-admin-{self.issued}", f"refresh-{self.issued}"
         if self.non_admin_sign_ins:
             self.non_admin_sign_ins -= 1
+            self.members.add(access)
         else:
             self.admins.add(access)
         self.refresh_tokens[refresh] = client_id
@@ -338,7 +344,7 @@ async def test_without_a_browser_admin_calls_show_the_link_until_the_signed_in_t
         link = sign_in_link(signing_in.content[0].text)
         assert browser.urls == [link]
         waiting = text(await session.call_tool("list_keys", {}))
-        assert waiting.startswith(f"Sign in to LiteLLM as a proxy admin by opening {link} in a browser, then call "
+        assert waiting.startswith(f"Sign in to LiteLLM by opening {link} in a browser, then call "
                                   "list_keys again. If that browser runs on another computer")
         await browser.visit(link)
         async with asyncio.timeout(5):
@@ -651,16 +657,32 @@ async def test_rejected_sign_in_that_cannot_be_renewed_is_revoked_and_the_tools_
     assert len(browser.urls) == 1
 
 
-async def test_sign_in_as_a_non_admin_is_revoked_and_removed_so_an_admin_can_sign_in(tmp_path):
+async def test_sign_in_as_a_non_admin_is_kept_and_the_gateway_applies_that_users_own_permissions(tmp_path):
     gateway, store = SignInGateway(), CredentialStore(tmp_path / "sign-ins")
     gateway.non_admin_sign_ins = 1
     browser = Browser(gateway)
     async with signed_in_session(gateway, store, browser) as session:
-        refused = text(await session.call_tool("create_key", {"body": {"key_alias": "member"}}))
+        refused = text(await after_sign_in(session, "create_key", {"body": {"key_alias": "member"}}))
+        assert refused.startswith("Gateway returned HTTP 403.") and "sign-in was removed" not in refused
+        signed_in = await session.call_tool("sign_in", {})
+        assert not signed_in.is_error and signed_in.content[0].text.startswith("Signed in to LiteLLM. ")
+        assert "read_admin_result" not in {tool.name for tool in (await session.list_tools()).tools}
+    assert store.load(GATEWAY)["access_token"] == "signed-in-admin-1" and gateway.revocations == []
+    assert len(browser.urls) == 1 and gateway.writes == []
+
+
+async def test_sign_in_of_a_blocked_user_is_revoked_and_removed_so_another_account_can_sign_in(tmp_path):
+    gateway, store = SignInGateway(), CredentialStore(tmp_path / "sign-ins")
+    async with signed_in_session(gateway, store, Browser(gateway)) as session:
+        data(await after_sign_in(session, "list_keys", {}))
+    gateway.blocked.add("signed-in-admin-1")
+    browser = Browser(gateway)
+    async with signed_in_session(gateway, store, browser) as session:
+        refused = text(await session.call_tool("create_key", {"body": {"key_alias": "blocked"}}))
         assert refused.startswith("Only current LiteLLM proxy admins") and "sign-in was removed" in refused
-        assert not store.path(GATEWAY).exists() and "refresh-1" not in gateway.refresh_tokens
+        assert not store.path(GATEWAY).exists() and [r["token"] for r in gateway.revocations] == ["refresh-1"]
         data(await after_sign_in(session, "create_key", {"body": {"key_alias": "admin"}}))
-    assert len(browser.urls) == 2
+    assert len(browser.urls) == 1
     assert authorizations(gateway) == ["Bearer signed-in-admin-2"]
 
 

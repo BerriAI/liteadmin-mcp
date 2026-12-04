@@ -3,18 +3,15 @@
 Connect an agent to your LiteLLM gateway to create keys, add model deployments,
 manage teams and budgets, and inspect spending.
 
-**Currently, this MCP requires a `proxy_admin` identity for all tools, including read-only tools.**
+Use your own LiteLLM virtual key or JWT. For non-admin callers the standalone connector
+lists operator-enabled tools and forwards the caller's credential to each management
+endpoint. The gateway checks the operation and resource. Seeing a tool in discovery
+does not grant access to its data. Non-admin results are returned inline.
+Proxy admins can also read their own saved results while their role and route grants remain active.
 
-The connector also checks the authenticated credential's current route permissions
-before each action and before returning results. Restricted virtual keys only see
-tools their routes permit. Full Access keys (`allowed_routes` unset or empty) keep
-their existing access, and SSO sessions retain the user's role-based access.
-The gateway must support the `admin_mcp_permissions` response from
-`/user/info?admin_mcp=true`; older gateways are rejected rather than falling back to
-an owner-role check. Upgrade the gateway before updating this connector.
-
-This is a standalone MCP server. It calls your gateway's management API using
-your own proxy-admin credential. Your MCP client supplies the agent and model.
+The connector checks the caller through `/user/info?admin_mcp=true`. Gateway JWT
+auto-registration, when configured, applies to that request. Upgrade the gateway
+before updating the connector.
 
 ## Connect from a local MCP client
 
@@ -45,9 +42,9 @@ server to a client that supports local MCP processes:
 When your client starts the connector without a saved sign-in, the connector lists the
 admin tools from its own catalog, with short schemas that point the agent at
 `describe_admin_tool`, plus a `sign_in` tool, and opens nothing. The first admin tool
-call opens your browser on the gateway's sign-in page instead of running. Sign in as a
-proxy admin and approve the request. The call then answers that the tool has not run
-yet, and your agent calls it again to run it, so this works in clients that do not
+call opens your browser on the gateway's sign-in page instead of running. Sign in with
+your own LiteLLM account and approve the request. The call then answers that the tool
+has not run yet, and your agent calls it again to run it, so this works in clients that do not
 reload their tool list. Clients that do reload it after the connector announces the
 change get the gateway's own tool list, without `sign_in`. A call that signs in waits
 up to 40 seconds for approval and answers within a minute, so clients with a
@@ -68,12 +65,14 @@ It revokes the sign-in's refresh token at the gateway, so the sign-in is no long
 renewed, and removes the saved file. The access token the gateway last issued stays
 valid until it expires, and `logout` prints that time. When the gateway rejects the
 saved access token, the connector renews it once. A sign-in that still fails, or one
-for a user who is not a proxy admin, is revoked and removed the same way, and the next
-admin tool call opens the browser sign-in again. Browser sign-in needs a gateway that
-publishes `/.well-known/litellm-cli-auth` (LiteLLM v1.99.0 or later), and the admin
-tools also need the `admin_mcp_permissions` support described above.
+for a user the gateway has blocked, deleted, or deactivated, is revoked and removed the
+same way, and the next admin tool call opens the browser sign-in again. A signed-in
+user who is not a proxy admin keeps their native gateway permissions, as with their
+own key. Browser sign-in needs a gateway that publishes `/.well-known/litellm-cli-auth`
+(LiteLLM v1.99.0 or later), and proxy admins also need the `/user/info?admin_mcp=true`
+check described above (LiteLLM v1.109.0 or later).
 
-To use an existing key instead, add `"LITELLM_API_KEY": "<your-personal-proxy-admin-key>"`
+To use an existing key instead, add `"LITELLM_API_KEY": "<your-virtual-key-or-jwt>"`
 to `env`. The connector then never opens a browser. Use your client's secret storage
 if available, and keep its configuration private.
 
@@ -273,16 +272,16 @@ own personal gateway credential:
   "mcpServers": {
     "litellm-admin": {
       "url": "https://admin-mcp.example.com/mcp",
-      "headers": {"Authorization": "Bearer <your-personal-proxy-admin-key>"}
+      "headers": {"Authorization": "Bearer <your-virtual-key-or-jwt>"}
     }
   }
 }
 ```
 
 Client configuration varies; use a client that supports Streamable HTTP and
-bearer headers. Hosted HTTP mode uses API-key authentication. Browser sign-in is
-only for local stdio runs. Admin status is checked against the gateway on every request
-and before releasing tool results. No shared admin credential is stored by the
+bearer headers. Send a gateway virtual key or JWT as the bearer credential.
+Browser sign-in is only for local stdio runs. The gateway checks access to the
+requested resource. No shared admin credential is stored by the
 HTTP service.
 
 Docker is also supported:
@@ -344,3 +343,5 @@ reasoning quality.
 
 MIT. See [LICENSE](LICENSE). The initial tool inventory and authorization behavior
 were extracted from Berri AI's LiteLLM Admin Agent.
+
+Embedded gateways can supply an authorization callback when constructing the connector. The gateway authenticates each caller and receives their original bearer credential on each management API call. Scoped callers receive results inline.
