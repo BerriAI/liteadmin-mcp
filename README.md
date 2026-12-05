@@ -262,10 +262,32 @@ process to apply updates; connected clients can keep the same MCP URL.
 
 Put an HTTPS reverse proxy in front of port 8080. The MCP endpoint is `/mcp` and
 the process health endpoint is `/healthz`. The public URL configures accepted
-Host and Origin values. One installation connects to one trusted gateway.
+Host and Origin values and the address the sign-in metadata gives clients, so set
+`LITELLM_MCP_PUBLIC_URL` whenever the connector sits behind a TLS proxy. One
+installation connects to one trusted gateway.
 
-Do **not** set `LITELLM_API_KEY` on the hosted server. Every client supplies its
-own personal gateway credential:
+Do **not** set `LITELLM_API_KEY` on the hosted server. Every client uses its own
+gateway identity. A client added by URL alone signs in through the gateway in the
+browser:
+
+```json
+{
+  "mcpServers": {
+    "litellm-admin": {
+      "url": "https://admin-mcp.example.com/mcp"
+    }
+  }
+}
+```
+
+The connector answers a request without a credential with standard MCP OAuth
+metadata that sends the client to the gateway's sign-in page, and the client then
+calls the admin tools with the credential the gateway issued. The gateway only
+returns a sign-in to a loopback address, so this works for desktop and CLI clients
+such as Claude Code but not for web-hosted clients. Browser sign-in needs a gateway
+that publishes `/.well-known/litellm-cli-auth` (LiteLLM v1.99.0 or later).
+
+A client can instead send a gateway virtual key or JWT as a bearer header:
 
 ```json
 {
@@ -278,11 +300,9 @@ own personal gateway credential:
 }
 ```
 
-Client configuration varies; use a client that supports Streamable HTTP and
-bearer headers. Send a gateway virtual key or JWT as the bearer credential.
-Browser sign-in is only for local stdio runs. The gateway checks access to the
-requested resource. No shared admin credential is stored by the
-HTTP service.
+Client configuration varies, so use a client that supports Streamable HTTP. The
+gateway checks access to the requested resource. No shared admin credential is
+stored by the HTTP service.
 
 Docker is also supported:
 

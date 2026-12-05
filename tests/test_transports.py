@@ -4,20 +4,26 @@ import json
 import os
 import subprocess
 import sys
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 import httpx2
 import pytest
 from mcp import ClientSession, StdioServerParameters
+from mcp.client.auth import OAuthClientProvider
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
+from mcp.shared.auth import AuthorizationCodeResult, OAuthClientMetadata
 import uvicorn
 
-from conftest import data
+from conftest import SignInGateway, data
 from litellm_admin_mcp.config import Config
 from litellm_admin_mcp.gateway import Gateway, HELPERS
 from litellm_admin_mcp.server import create_http_app
+
+
+GATEWAY = "https://gateway.example.com"
 
 
 @asynccontextmanager
@@ -61,6 +67,98 @@ async def test_streamable_http_rejects_anonymous_and_keeps_callers_separate(stub
                             else:
                                 assert (await session.call_tool("read_admin_result", saved["full_read"])).is_error
     assert [r.headers["Authorization"] for r in stub.writes] == ["Bearer alice-admin", "Bearer bob-admin"]
+
+
+class MemoryTokens:
+    def __init__(self):
+        self.tokens = self.client_info = None
+
+    async def get_tokens(self):
+        return self.tokens
+
+    async def set_tokens(self, tokens):
+        self.tokens = tokens
+
+    async def get_client_info(self):
+        return self.client_info
+
+    async def set_client_info(self, client_info):
+        self.client_info = client_info
+
+
+async def test_http_client_given_only_the_url_signs_in_through_the_gateway():
+    gateway = SignInGateway()
+    to_gateway = {GATEWAY: httpx2.MockTransport(gateway.handle)}
+    returned = asyncio.get_running_loop().create_future()
+
+    async def browse(url):
+        async with httpx2.AsyncClient(mounts=to_gateway) as browser:
+            forwarded = await browser.get(url)
+            approved = await browser.get(forwarded.headers["location"])
+        returned.set_result(parse_qs(urlsplit(approved.headers["location"]).query))
+
+    async def callback():
+        params = await returned
+        return AuthorizationCodeResult(code=params["code"][0], state=params["state"][0])
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(gateway.handle)) as upstream:
+        async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base:
+            auth = OAuthClientProvider(base + "/mcp", OAuthClientMetadata(
+                redirect_uris=["http://127.0.0.1:1/callback"], token_endpoint_auth_method="none"), MemoryTokens(), browse, callback)
+            async with httpx2.AsyncClient(auth=auth, mounts=to_gateway) as client:
+                async with streamable_http_client(base + "/mcp", http_client=client) as (read, write):
+                    async with ClientSession(read, write) as session:
+                        await session.initialize()
+                        assert "create_key" in {t.name for t in (await session.list_tools()).tools}
+                        created = data(await session.call_tool("create_key", {"body": {"key_alias": "signed-in"}}))
+    assert created["key_alias"] == "signed-in"
+    assert [r.headers["Authorization"] for r in gateway.writes] == ["Bearer signed-in-admin-1"]
+
+
+async def test_sign_in_documents_and_challenge_name_the_public_url():
+    gateway, public = SignInGateway(), "https://admin-mcp.example.com"
+    gateway.contract = {"response_types_supported": ["code"], "grant_types_supported": ["authorization_code", "refresh_token"],
+                        "token_endpoint_auth_methods_supported": ["none"], "revocation_endpoint_auth_methods_supported": ["none"]}
+    config = Config(GATEWAY, public_url=public)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(gateway.handle)) as upstream:
+        async with serve(create_http_app(Gateway(config, upstream), sign_in=True)) as base, httpx2.AsyncClient() as anonymous:
+            challenged = await anonymous.post(base + "/mcp", json={})
+            assert challenged.status_code == 401
+            assert challenged.headers["www-authenticate"] == (
+                f'Bearer resource_metadata="{public}/.well-known/oauth-protected-resource/mcp"')
+            for path in ("/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource"):
+                assert (await anonymous.get(base + path)).json() == {
+                    "resource": public + "/mcp", "authorization_servers": [public], "bearer_methods_supported": ["header"]}
+            assert (await anonymous.get(base + "/.well-known/oauth-authorization-server")).json() == {
+                "issuer": public, "authorization_endpoint": public + "/authorize", "token_endpoint": public + "/token",
+                "registration_endpoint": GATEWAY + "/register", "revocation_endpoint": GATEWAY + "/revoke",
+                **gateway.contract, "code_challenge_methods_supported": ["S256"]}
+            redirected = await anonymous.get(base + "/authorize?client_id=c&state=s&resource=" + quote(public + "/mcp", safe=""))
+            assert (redirected.status_code, redirected.headers["cache-control"]) == (302, "no-store")
+            assert redirected.headers["location"] == GATEWAY + "/authorize?" + urlencode(
+                {"client_id": "c", "state": "s", "resource": GATEWAY})
+        async with serve(create_http_app(Gateway(config, upstream))) as base, httpx2.AsyncClient() as anonymous:
+            embedded = await anonymous.get(base + "/.well-known/oauth-protected-resource/mcp")
+            assert (embedded.status_code, embedded.headers["www-authenticate"]) == (401, "Bearer")
+
+
+async def test_gateway_without_browser_sign_in_still_serves_bearer_clients(stub):
+    def handle(request):
+        if request.url.path == "/.well-known/litellm-cli-auth":
+            return httpx2.Response(404, json={})
+        return stub.handle(request)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as upstream:
+        async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base:
+            async with httpx2.AsyncClient() as anonymous:
+                unavailable = await anonymous.get(base + "/.well-known/oauth-authorization-server")
+            assert (unavailable.status_code, unavailable.headers["cache-control"]) == (503, "no-store")
+            assert unavailable.json() == {
+                "error": "This gateway does not offer browser sign-in; upgrade LiteLLM or send a gateway key as the Authorization bearer header."}
+            async with httpx2.AsyncClient(headers={"Authorization": "Bearer alice-admin"}) as client:
+                async with streamable_http_client(base + "/mcp", http_client=client) as (read, write):
+                    async with ClientSession(read, write) as session:
+                        await session.initialize()
+                        assert "create_key" in {t.name for t in (await session.list_tools()).tools}
 
 
 async def test_packaged_stdio_process_uses_only_explicit_gateway_credential(stub, monkeypatch):

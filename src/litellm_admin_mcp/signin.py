@@ -75,6 +75,44 @@ def origin(url: object) -> str | None:
     return f"{parsed.scheme}://{parsed.hostname}:{port}"
 
 
+async def request_json(client: httpx2.AsyncClient, method: str, url: str, purpose: str, *, missing: str | None = None,
+                       **kwargs) -> dict:
+    try:
+        response = await client.request(method, url, follow_redirects=False, **kwargs)
+    except httpx2.RequestError:
+        raise AdminError(f"The gateway's {purpose} could not be completed.", 504) from None
+    if response.status_code == 404 and missing:
+        raise AdminError(missing, 503)
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if not 200 <= response.status_code < 300 or not isinstance(body, dict):
+        detail = body.get("error_description") or body.get("error") if isinstance(body, dict) else None
+        rejected = 400 <= response.status_code < 500 and response.status_code not in RETRY_LATER
+        raise AdminError(f"The gateway's {purpose} failed with HTTP {response.status_code}"
+                         + (f": {str(detail)[:200]}" if detail else "") + ".", 401 if rejected else 502)
+    return body
+
+
+async def discover(client: httpx2.AsyncClient, gateway: str, instead: str = "set LITELLM_API_KEY") -> dict:
+    contract = await request_json(client, "GET", gateway + DISCOVERY_PATH, "sign-in discovery",
+                                  missing=f"This gateway does not offer browser sign-in; upgrade LiteLLM or {instead}.")
+    endpoints = ("issuer", "authorization_endpoint", "token_endpoint", "registration_endpoint",
+                 "revocation_endpoint", "resource")
+    origins = {origin(contract.get(name)) for name in endpoints}
+    if (contract.get("contract_version") != 1 or "S256" not in contract.get("code_challenge_methods_supported", ())
+            or None in origins):
+        raise AdminError(f"The gateway's sign-in discovery document is unsupported; upgrade LiteLLM or {instead}.", 502)
+    elsewhere = sorted(origins - {origin(gateway)})
+    if elsewhere:
+        alternative = (f", or set LITELLM_BASE_URL to {elsewhere[0]} if that is this gateway's own address"
+                       if len(elsewhere) == 1 and connectable(elsewhere[0]) else "")
+        raise AdminError(f"The gateway's sign-in discovery names {', '.join(elsewhere)} instead of {origin(gateway)}. "
+                         f"Set PROXY_BASE_URL on the gateway to {gateway}{alternative}.", 502)
+    return contract
+
+
 class CredentialStore:
     """Owner-only JSON files, one per gateway origin, so runs against different gateways never
     overwrite each other's sign-in."""
@@ -289,7 +327,7 @@ class BrowserSignIn:
         return renewed["access_token"]
 
     async def _start(self, signed_in: Callable[[], Awaitable[None]] | None) -> Pending:
-        contract = await self._discover()
+        contract = await discover(self.client, self.gateway)
         state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(64)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         callback = await Callback(state).open()
@@ -324,24 +362,8 @@ class BrowserSignIn:
             await signed_in()
         return record["access_token"]
 
-    async def _discover(self) -> dict:
-        contract = await self._json("GET", self.gateway + DISCOVERY_PATH, "sign-in discovery")
-        endpoints = ("issuer", "authorization_endpoint", "token_endpoint", "registration_endpoint",
-                     "revocation_endpoint", "resource")
-        origins = {origin(contract.get(name)) for name in endpoints}
-        if (contract.get("contract_version") != 1 or "S256" not in contract.get("code_challenge_methods_supported", ())
-                or None in origins):
-            raise AdminError("The gateway's sign-in discovery document is unsupported; upgrade LiteLLM or set LITELLM_API_KEY.", 502)
-        elsewhere = sorted(origins - {origin(self.gateway)})
-        if elsewhere:
-            alternative = (f", or set LITELLM_BASE_URL to {elsewhere[0]} if that is this gateway's own address"
-                           if len(elsewhere) == 1 and connectable(elsewhere[0]) else "")
-            raise AdminError(f"The gateway's sign-in discovery names {', '.join(elsewhere)} instead of {origin(self.gateway)}. "
-                             f"Set PROXY_BASE_URL on the gateway to {self.gateway}{alternative}.", 502)
-        return contract
-
     async def _register(self, endpoint: str, redirect_uri: str) -> str:
-        client = await self._json("POST", endpoint, "client registration", json={
+        client = await request_json(self.client, "POST", endpoint, "client registration", json={
             "client_name": CLIENT_NAME, "redirect_uris": [redirect_uri], "grant_types": ["authorization_code", "refresh_token"],
             "response_types": ["code"], "token_endpoint_auth_method": "none"})
         if not isinstance(client.get("client_id"), str) or not client["client_id"]:
@@ -349,8 +371,8 @@ class BrowserSignIn:
         return client["client_id"]
 
     async def _token(self, endpoints: dict, **form: str) -> dict:
-        token = await self._json("POST", endpoints["token_endpoint"], "token request",
-                                 data={**form, "client_id": endpoints["client_id"], "resource": endpoints["resource"]})
+        token = await request_json(self.client, "POST", endpoints["token_endpoint"], "token request",
+                                    data={**form, "client_id": endpoints["client_id"], "resource": endpoints["resource"]})
         if (not isinstance(token.get("access_token"), str) or not token["access_token"]
                 or not isinstance(token.get("refresh_token"), str) or not token["refresh_token"]
                 or not isinstance(token.get("expires_in"), int) or token["expires_in"] <= 0):
@@ -366,21 +388,3 @@ class BrowserSignIn:
         except httpx2.RequestError:
             return None
         return response.status_code
-
-    async def _json(self, method: str, url: str, purpose: str, **kwargs) -> dict:
-        try:
-            response = await self.client.request(method, url, follow_redirects=False, **kwargs)
-        except httpx2.RequestError:
-            raise AdminError(f"The gateway's {purpose} could not be completed.", 504) from None
-        if response.status_code == 404 and purpose == "sign-in discovery":
-            raise AdminError("This gateway does not offer browser sign-in; upgrade LiteLLM or set LITELLM_API_KEY.", 503)
-        try:
-            body = response.json()
-        except ValueError:
-            body = None
-        if not 200 <= response.status_code < 300 or not isinstance(body, dict):
-            detail = body.get("error_description") or body.get("error") if isinstance(body, dict) else None
-            rejected = 400 <= response.status_code < 500 and response.status_code not in RETRY_LATER
-            raise AdminError(f"The gateway's {purpose} failed with HTTP {response.status_code}"
-                             + (f": {str(detail)[:200]}" if detail else "") + ".", 401 if rejected else 502)
-        return body

@@ -43,7 +43,7 @@ def main():
         elif args.transport == "stdio":
             asyncio.run(run_stdio(config))
         else:
-            uvicorn.run(create_http_app(Gateway(config)), host=args.host, port=args.port,
+            uvicorn.run(create_http_app(Gateway(config), sign_in=True), host=args.host, port=args.port,
                         log_level="warning", access_log=False)
     except KeyboardInterrupt:
         pass
