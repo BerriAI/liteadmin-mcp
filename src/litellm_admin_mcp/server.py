@@ -9,7 +9,7 @@ import httpx2
 from mcp import types
 from mcp.server import Server
 from mcp.server.subscriptions import InMemorySubscriptionBus, ListenHandler
-from mcp.server.transport_security import TransportSecuritySettings
+from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
 from mcp.shared.exceptions import MCPError
 from mcp.shared.subscriptions import ToolsListChanged
 from starlette.requests import Request
@@ -219,12 +219,16 @@ def sign_in_routes(gateway: Gateway) -> list[Route]:
 
 
 class RequireGatewayCredential:
-    def __init__(self, app, gateway, sign_in=False):
+    def __init__(self, app, gateway, security, sign_in=False):
         self.app, self.gateway, self.sign_in = app, gateway, sign_in
+        self.hosts = TransportSecurityMiddleware(security)
         self.public = frozenset({"/healthz", *(SIGN_IN_PATHS if sign_in else ())})
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"].rstrip("/") not in self.public:
+        path = scope["path"].rstrip("/") if scope["type"] == "http" else None
+        if path not in {None, "/healthz"} and (rejected := await self.hosts.validate_request(Request(scope))):
+            return await rejected(scope, receive, send)
+        if path is not None and path not in self.public:
             request = Request(scope)
             try:
                 await self.gateway.authorize(bearer(request.headers))
@@ -263,5 +267,5 @@ def create_http_app(gateway: Gateway, *, sign_in: bool = False):
         async with gateway, original_lifespan(app):
             yield
     app.router.lifespan_context = lifespan
-    app.add_middleware(RequireGatewayCredential, gateway=gateway, sign_in=sign_in)
+    app.add_middleware(RequireGatewayCredential, gateway=gateway, security=security, sign_in=sign_in)
     return app

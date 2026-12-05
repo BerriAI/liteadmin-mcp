@@ -180,6 +180,23 @@ async def test_misconfigured_sign_in_names_no_gateway_address_to_anonymous_calle
     assert caplog.messages == [str(elsewhere.value)] * 2
 
 
+async def test_connector_reached_by_a_name_it_does_not_serve_refuses_before_sign_in():
+    gateway = SignInGateway()
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(gateway.handle)) as upstream:
+        async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base, httpx2.AsyncClient(
+                headers={"Host": "admin-mcp.lan:8080"}) as lan:
+            answers = [await lan.get(base + "/.well-known/oauth-protected-resource/mcp"),
+                       await lan.get(base + "/.well-known/oauth-authorization-server"),
+                       await lan.get(base + "/authorize?client_id=c&state=s"),
+                       await lan.post(base + "/token", data={"grant_type": "refresh_token", "refresh_token": "r"}),
+                       await lan.post(base + "/register", json={}),
+                       await lan.post(base + "/mcp", json={})]
+            health = await lan.get(base + "/healthz")
+    assert [answer.status_code for answer in answers] == [421] * 6
+    assert health.status_code == 200
+    assert gateway.requests == []
+
+
 async def test_token_relay_renews_a_sign_in_without_other_callers_cookies():
     gateway = SignInGateway()
     gateway.refresh_tokens.update({"refresh-0": "client-1", "refresh-unreachable": "client-1"})
