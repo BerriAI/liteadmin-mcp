@@ -75,6 +75,10 @@ def origin(url: object) -> str | None:
     return f"{parsed.scheme}://{parsed.hostname}:{port}"
 
 
+class DiscoveryElsewhere(AdminError):
+    """The gateway's sign-in contract names another origin, which only the operator can fix."""
+
+
 async def request_json(client: httpx2.AsyncClient, method: str, url: str, purpose: str, *, missing: str | None = None,
                        **kwargs) -> dict:
     try:
@@ -108,8 +112,8 @@ async def discover(client: httpx2.AsyncClient, gateway: str, instead: str = "set
     if elsewhere:
         alternative = (f", or set LITELLM_BASE_URL to {elsewhere[0]} if that is this gateway's own address"
                        if len(elsewhere) == 1 and connectable(elsewhere[0]) else "")
-        raise AdminError(f"The gateway's sign-in discovery names {', '.join(elsewhere)} instead of {origin(gateway)}. "
-                         f"Set PROXY_BASE_URL on the gateway to {gateway}{alternative}.", 502)
+        raise DiscoveryElsewhere(f"The gateway's sign-in discovery names {', '.join(elsewhere)} instead of "
+                                 f"{origin(gateway)}. Set PROXY_BASE_URL on the gateway to {gateway}{alternative}.", 502)
     return contract
 
 

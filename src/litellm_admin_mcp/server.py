@@ -2,6 +2,7 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import json
+import logging
 from urllib.parse import parse_qsl, urlencode
 
 import httpx2
@@ -18,7 +19,7 @@ from starlette.routing import Route
 from . import __version__
 from .catalog import BY_NAME
 from .gateway import HELPERS, AdminError, Gateway, NotAdmin, valid_credential
-from .signin import ELSEWHERE, LINK_AFTER_SECONDS, BrowserSignIn, Pending, discover
+from .signin import ELSEWHERE, LINK_AFTER_SECONDS, BrowserSignIn, DiscoveryElsewhere, Pending, discover
 
 
 SIGN_IN = types.Tool(name="sign_in", inputSchema={"type": "object", "properties": {"callback_url": {"type": "string",
@@ -30,12 +31,15 @@ SIGN_IN = types.Tool(name="sign_in", inputSchema={"type": "object", "properties"
     annotations=types.ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 PROTECTED_RESOURCE = "/.well-known/oauth-protected-resource"
 AUTHORIZATION_SERVER = "/.well-known/oauth-authorization-server"
-SIGN_IN_PATHS = frozenset({PROTECTED_RESOURCE, PROTECTED_RESOURCE + "/mcp", AUTHORIZATION_SERVER, "/authorize", "/token"})
+SIGN_IN_PATHS = frozenset({PROTECTED_RESOURCE, PROTECTED_RESOURCE + "/mcp", AUTHORIZATION_SERVER, "/authorize", "/token",
+                           "/register"})
 GATEWAY_METADATA = ("registration_endpoint", "revocation_endpoint", "response_types_supported", "grant_types_supported",
                     "code_challenge_methods_supported", "token_endpoint_auth_methods_supported",
                     "revocation_endpoint_auth_methods_supported")
 TOKEN_REQUEST_LIMIT = 65_536
 BEARER_INSTEAD = "send a gateway key as the Authorization bearer header"
+MISCONFIGURED = f"Browser sign-in is misconfigured on this server and its log says why; {BEARER_INSTEAD} instead."
+logger = logging.getLogger(__name__)
 
 
 def bearer(headers) -> str:
@@ -166,12 +170,15 @@ def public_base(gateway: Gateway, request: Request) -> str:
 
 
 def sign_in_routes(gateway: Gateway) -> list[Route]:
-    def with_contract(answer):
+    def with_contract(answer, unavailable_status=None):
         async def route(request):
             try:
                 return await answer(request, await discover(gateway.client, gateway.config.base_url, BEARER_INSTEAD))
+            except DiscoveryElsewhere as exc:
+                logger.warning("%s", exc)
+                return JSONResponse({"error": MISCONFIGURED}, status_code=unavailable_status or exc.status)
             except AdminError as exc:
-                return JSONResponse({"error": str(exc)}, status_code=exc.status)
+                return JSONResponse({"error": str(exc)}, status_code=unavailable_status or exc.status)
         return route
 
     async def protected_resource(request):
@@ -196,14 +203,19 @@ def sign_in_routes(gateway: Gateway) -> list[Route]:
                 raise AdminError("The token request is too large.", 413)
         form = {**dict(parse_qsl(body.decode(errors="replace"), keep_blank_values=True)), "resource": contract["resource"]}
         try:
-            answer = await gateway.client.post(contract["token_endpoint"], data=form, follow_redirects=False)
+            answer = await gateway.client.post(contract["token_endpoint"], data=form, headers={"Cookie": ""},
+                                               follow_redirects=False)
         except httpx2.RequestError:
             raise AdminError("The gateway's token request could not be completed.", 504) from None
         return Response(answer.content, answer.status_code, media_type=answer.headers.get("content-type"))
 
+    async def register(request, contract):
+        return RedirectResponse(contract["registration_endpoint"], status_code=307)
+
     return [Route(PROTECTED_RESOURCE, protected_resource), Route(PROTECTED_RESOURCE + "/mcp", protected_resource),
-            Route(AUTHORIZATION_SERVER, with_contract(authorization_server)), Route("/authorize", with_contract(authorize)),
-            Route("/token", with_contract(token), methods=["POST"])]
+            Route(AUTHORIZATION_SERVER, with_contract(authorization_server, unavailable_status=404)),
+            Route("/authorize", with_contract(authorize)), Route("/token", with_contract(token), methods=["POST"]),
+            Route("/register", with_contract(register), methods=["POST"])]
 
 
 class RequireGatewayCredential:

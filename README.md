@@ -285,7 +285,10 @@ metadata that sends the client to the gateway's sign-in page, and the client the
 calls the admin tools with the credential the gateway issued. The gateway only
 returns a sign-in to a loopback address, so this works for desktop and CLI clients
 such as Claude Code but not for web-hosted clients. Browser sign-in needs a gateway
-that publishes `/.well-known/litellm-cli-auth` (LiteLLM v1.99.0 or later).
+that publishes `/.well-known/litellm-cli-auth` (LiteLLM v1.99.0 or later). The
+sign-in page opens on `LITELLM_BASE_URL` itself, so set it to the address users
+reach the gateway at in their browser, the one the gateway's `PROXY_BASE_URL`
+names, never an address only the connector can reach.
 
 A client can instead send a gateway virtual key or JWT as a bearer header:
 

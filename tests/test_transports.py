@@ -20,7 +20,7 @@ import uvicorn
 from conftest import SignInGateway, data
 from litellm_admin_mcp.config import Config
 from litellm_admin_mcp.gateway import Gateway, HELPERS
-from litellm_admin_mcp.server import create_http_app
+from litellm_admin_mcp.server import TOKEN_REQUEST_LIMIT, create_http_app
 
 
 GATEWAY = "https://gateway.example.com"
@@ -137,6 +137,8 @@ async def test_sign_in_documents_and_challenge_name_the_public_url():
             assert (redirected.status_code, redirected.headers["cache-control"]) == (302, "no-store")
             assert redirected.headers["location"] == GATEWAY + "/authorize?" + urlencode(
                 {"client_id": "c", "state": "s", "resource": GATEWAY})
+            registered = await anonymous.post(base + "/register", json={"redirect_uris": ["http://127.0.0.1:1/callback"]})
+            assert (registered.status_code, registered.headers["location"]) == (307, GATEWAY + "/register")
         async with serve(create_http_app(Gateway(config, upstream))) as base, httpx2.AsyncClient() as anonymous:
             embedded = await anonymous.get(base + "/.well-known/oauth-protected-resource/mcp")
             assert (embedded.status_code, embedded.headers["www-authenticate"]) == (401, "Bearer")
@@ -151,14 +153,54 @@ async def test_gateway_without_browser_sign_in_still_serves_bearer_clients(stub)
         async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base:
             async with httpx2.AsyncClient() as anonymous:
                 unavailable = await anonymous.get(base + "/.well-known/oauth-authorization-server")
-            assert (unavailable.status_code, unavailable.headers["cache-control"]) == (503, "no-store")
-            assert unavailable.json() == {
-                "error": "This gateway does not offer browser sign-in; upgrade LiteLLM or send a gateway key as the Authorization bearer header."}
+                registration = await anonymous.post(base + "/register", json={"redirect_uris": ["http://127.0.0.1:1/callback"]})
+            hint = {"error": "This gateway does not offer browser sign-in; upgrade LiteLLM or send a gateway key as the "
+                             "Authorization bearer header."}
+            assert (unavailable.status_code, unavailable.headers["cache-control"], unavailable.json()) == (404, "no-store", hint)
+            assert (registration.status_code, registration.json()) == (503, hint)
             async with httpx2.AsyncClient(headers={"Authorization": "Bearer alice-admin"}) as client:
                 async with streamable_http_client(base + "/mcp", http_client=client) as (read, write):
                     async with ClientSession(read, write) as session:
                         await session.initialize()
                         assert "create_key" in {t.name for t in (await session.list_tools()).tools}
+
+
+async def test_misconfigured_sign_in_names_no_gateway_address_to_anonymous_callers(caplog):
+    gateway = SignInGateway()
+    gateway.contract = {"issuer": "https://internal-gateway.example.com"}
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(gateway.handle)) as upstream:
+        async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base, httpx2.AsyncClient() as anonymous:
+            metadata = await anonymous.get(base + "/.well-known/oauth-authorization-server")
+            registration = await anonymous.post(base + "/register", json={})
+    assert (metadata.status_code, registration.status_code) == (404, 502)
+    assert metadata.json() == registration.json()
+    assert "example.com" not in metadata.text
+    assert "internal-gateway.example.com" in caplog.text and "PROXY_BASE_URL" in caplog.text
+
+
+async def test_token_relay_renews_a_sign_in_without_other_callers_cookies():
+    gateway = SignInGateway()
+    gateway.refresh_tokens.update({"refresh-0": "client-1", "refresh-unreachable": "client-1"})
+
+    def handle(request):
+        if request.url.path == "/token" and b"unreachable" in request.content:
+            raise httpx2.ConnectError("connection refused")
+        return gateway.handle(request)
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as upstream:
+        upstream.cookies.set("session", "another-callers-session", domain="gateway.example.com")
+        async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base, httpx2.AsyncClient() as client:
+            def renew(refresh_token):
+                return client.post(base + "/token", data={"grant_type": "refresh_token", "refresh_token": refresh_token,
+                                                          "client_id": "client-1", "resource": base + "/mcp"})
+            renewed, unreachable = await renew("refresh-0"), await renew("refresh-unreachable")
+            oversized = await client.post(base + "/token", content=b"x" * (TOKEN_REQUEST_LIMIT + 1))
+    assert (renewed.status_code, renewed.json()["access_token"]) == (200, "signed-in-admin-1")
+    assert unreachable.status_code == 504
+    assert oversized.status_code == 413
+    relayed = [r for r in gateway.requests if r.url.path == "/token"]
+    assert len(relayed) == 1
+    assert "another-callers-session" not in relayed[0].headers.get("cookie", "")
 
 
 async def test_packaged_stdio_process_uses_only_explicit_gateway_credential(stub, monkeypatch):
