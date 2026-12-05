@@ -118,7 +118,9 @@ async def test_http_client_given_only_the_url_signs_in_through_the_gateway():
 
 async def test_sign_in_documents_and_challenge_name_the_public_url():
     gateway, public = SignInGateway(), "https://admin-mcp.example.com"
-    gateway.contract = {"response_types_supported": ["code"], "grant_types_supported": ["authorization_code", "refresh_token"],
+    sign_in_grants = ["authorization_code", "refresh_token"]
+    gateway.contract = {"response_types_supported": ["code"],
+                        "grant_types_supported": [*sign_in_grants, "urn:ietf:params:oauth:grant-type:token-exchange"],
                         "token_endpoint_auth_methods_supported": ["none"], "revocation_endpoint_auth_methods_supported": ["none"]}
     config = Config(GATEWAY, public_url=public)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(gateway.handle)) as upstream:
@@ -133,7 +135,7 @@ async def test_sign_in_documents_and_challenge_name_the_public_url():
             assert (await anonymous.get(base + "/.well-known/oauth-authorization-server")).json() == {
                 "issuer": public, "authorization_endpoint": public + "/authorize", "token_endpoint": public + "/token",
                 "registration_endpoint": GATEWAY + "/register", "revocation_endpoint": GATEWAY + "/revoke",
-                **gateway.contract, "code_challenge_methods_supported": ["S256"]}
+                **gateway.contract, "grant_types_supported": sign_in_grants, "code_challenge_methods_supported": ["S256"]}
             redirected = await anonymous.get(base + "/authorize?client_id=c&state=s&resource=" + quote(public + "/mcp", safe=""))
             assert (redirected.status_code, redirected.headers["cache-control"]) == (302, "no-store")
             assert redirected.headers["location"] == GATEWAY + "/authorize?" + urlencode(
@@ -197,6 +199,14 @@ async def test_connector_reached_by_a_name_it_does_not_serve_refuses_before_sign
     assert gateway.requests == []
 
 
+async def test_embedded_app_answers_a_name_or_origin_it_does_not_serve_as_before(stub):
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(stub.handle)) as upstream:
+        async with serve(create_http_app(Gateway(Config(GATEWAY), upstream))) as base, httpx2.AsyncClient() as anonymous:
+            answers = [await anonymous.post(base + "/mcp", json={}, headers={"Host": "gateway.example.com"}),
+                       await anonymous.post(base + "/mcp", json={}, headers={"Origin": "https://elsewhere.example.com"})]
+    assert [(answer.status_code, answer.headers["www-authenticate"]) for answer in answers] == [(401, "Bearer")] * 2
+
+
 async def test_token_relay_renews_a_sign_in_without_other_callers_cookies():
     gateway = SignInGateway()
     gateway.refresh_tokens.update({"refresh-0": "client-1", "refresh-unreachable": "client-1"})
@@ -204,6 +214,8 @@ async def test_token_relay_renews_a_sign_in_without_other_callers_cookies():
     def handle(request):
         if request.url.path == "/token" and b"unreachable" in request.content:
             raise httpx2.ConnectError("connection refused")
+        if request.url.path == "/token" and b"busy" in request.content:
+            return httpx2.Response(429, json={"error": "slow_down"}, headers={"Retry-After": "30", "Pragma": "no-cache"})
         return gateway.handle(request)
 
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as upstream:
@@ -212,11 +224,16 @@ async def test_token_relay_renews_a_sign_in_without_other_callers_cookies():
             def renew(refresh_token):
                 return client.post(base + "/token", data={"grant_type": "refresh_token", "refresh_token": refresh_token,
                                                           "client_id": "client-1", "resource": base + "/mcp"})
-            renewed, unreachable = await renew("refresh-0"), await renew("refresh-unreachable")
+            renewed, unreachable, busy = await renew("refresh-0"), await renew("refresh-unreachable"), await renew("busy")
             oversized = await client.post(base + "/token", content=b"x" * (TOKEN_REQUEST_LIMIT + 1))
+            exchanged = await client.post(base + "/token", data={
+                "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange", "subject_token": "signed-in-admin-1",
+                "subject_token_type": "urn:ietf:params:oauth:token-type:access_token"})
     assert (renewed.status_code, renewed.json()["access_token"]) == (200, "signed-in-admin-1")
     assert unreachable.status_code == 504
+    assert (busy.status_code, busy.headers["retry-after"], busy.headers["pragma"]) == (429, "30", "no-cache")
     assert oversized.status_code == 413
+    assert (exchanged.status_code, exchanged.json()) == (400, {"error": "unsupported_grant_type"})
     relayed = [r for r in gateway.requests if r.url.path == "/token"]
     assert len(relayed) == 1
     assert "another-callers-session" not in relayed[0].headers.get("cookie", "")

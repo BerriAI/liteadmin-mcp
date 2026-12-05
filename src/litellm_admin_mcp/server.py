@@ -36,6 +36,8 @@ SIGN_IN_PATHS = frozenset({PROTECTED_RESOURCE, PROTECTED_RESOURCE + "/mcp", AUTH
 GATEWAY_METADATA = ("registration_endpoint", "revocation_endpoint", "response_types_supported", "grant_types_supported",
                     "code_challenge_methods_supported", "token_endpoint_auth_methods_supported",
                     "revocation_endpoint_auth_methods_supported")
+SIGN_IN_GRANTS = ("authorization_code", "refresh_token")
+RELAYED_TOKEN_HEADERS = ("pragma", "retry-after")
 TOKEN_REQUEST_LIMIT = 65_536
 BEARER_INSTEAD = "send a gateway key as the Authorization bearer header"
 MISCONFIGURED = f"Browser sign-in is misconfigured on this server and its log says why; {BEARER_INSTEAD} instead."
@@ -187,8 +189,10 @@ def sign_in_routes(gateway: Gateway) -> list[Route]:
 
     async def authorization_server(request, contract):
         base = public_base(gateway, request)
+        metadata = {name: contract[name] for name in GATEWAY_METADATA if name in contract}
+        grants = [grant for grant in metadata.get("grant_types_supported", SIGN_IN_GRANTS) if grant in SIGN_IN_GRANTS]
         return JSONResponse({"issuer": base, "authorization_endpoint": base + "/authorize", "token_endpoint": base + "/token",
-                             **{name: contract[name] for name in GATEWAY_METADATA if name in contract}})
+                             **metadata, "grant_types_supported": grants})
 
     async def authorize(request, contract):
         query = [(name, value) for name, value in request.query_params.multi_items() if name != "resource"]
@@ -202,12 +206,15 @@ def sign_in_routes(gateway: Gateway) -> list[Route]:
             if len(body) > TOKEN_REQUEST_LIMIT:
                 raise AdminError("The token request is too large.", 413)
         form = {**dict(parse_qsl(body.decode(errors="replace"), keep_blank_values=True)), "resource": contract["resource"]}
+        if form.get("grant_type") not in SIGN_IN_GRANTS:
+            return JSONResponse({"error": "unsupported_grant_type"}, status_code=400)
         try:
             answer = await gateway.client.post(contract["token_endpoint"], data=form, headers={"Cookie": ""},
                                                follow_redirects=False)
         except httpx2.RequestError:
             raise AdminError("The gateway's token request could not be completed.", 504) from None
-        return Response(answer.content, answer.status_code, media_type=answer.headers.get("content-type"))
+        return Response(answer.content, answer.status_code, media_type=answer.headers.get("content-type"),
+                        headers={name: answer.headers[name] for name in RELAYED_TOKEN_HEADERS if name in answer.headers})
 
     async def register(request, contract):
         return RedirectResponse(contract["registration_endpoint"], status_code=307)
@@ -226,7 +233,7 @@ class RequireGatewayCredential:
 
     async def __call__(self, scope, receive, send):
         path = scope["path"].rstrip("/") if scope["type"] == "http" else None
-        if path not in {None, "/healthz"} and (rejected := await self.hosts.validate_request(Request(scope))):
+        if self.sign_in and path not in {None, "/healthz"} and (rejected := await self.hosts.validate_request(Request(scope))):
             return await rejected(scope, receive, send)
         if path is not None and path not in self.public:
             request = Request(scope)
