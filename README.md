@@ -281,12 +281,16 @@ browser:
 ```
 
 The connector answers a request without a credential with standard MCP OAuth
-metadata that sends the client to the gateway's sign-in page, and the client then
-calls the admin tools with the credential the gateway issued. The gateway only
-returns a sign-in to a loopback address, so this works for clients that finish the
-sign-in on the user's machine, such as Claude Code, but not for clients whose
-sign-in returns to a hosted address, such as Claude Desktop and claude.ai custom
-connectors. Browser sign-in needs a gateway
+metadata that sends the client to the gateway's sign-in page. The client then
+holds the user's own gateway credential, the same kind `lite login` stores, which
+works on every gateway route that user can reach, model calls included, for the
+gateway's `CLI_JWT_EXPIRATION_HOURS` (24 by default), and the client renews it on
+its own. The gateway only returns a sign-in to a loopback callback such as
+`http://localhost:<port>`, so this works for clients that finish the sign-in on
+the user's machine, such as Claude Code. Clients whose sign-in returns anywhere
+else, such as Cursor's `cursor://` app link, Claude Desktop and claude.ai custom
+connectors, get an error page from the gateway and need the bearer header below
+instead. Browser sign-in needs a gateway
 that publishes `/.well-known/litellm-cli-auth` (LiteLLM v1.99.0 or later). The
 sign-in page opens on `LITELLM_BASE_URL` itself, so set it to the address users
 reach the gateway at in their browser, the one the gateway's `PROXY_BASE_URL`
