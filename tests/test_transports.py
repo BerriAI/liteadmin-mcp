@@ -20,7 +20,8 @@ import uvicorn
 from conftest import SignInGateway, data
 from litellm_admin_mcp.config import Config
 from litellm_admin_mcp.gateway import Gateway, HELPERS
-from litellm_admin_mcp.server import TOKEN_REQUEST_LIMIT, create_http_app
+from litellm_admin_mcp.server import MISCONFIGURED, TOKEN_REQUEST_LIMIT, create_http_app
+from litellm_admin_mcp.signin import DiscoveryElsewhere, discover
 
 
 GATEWAY = "https://gateway.example.com"
@@ -172,10 +173,11 @@ async def test_misconfigured_sign_in_names_no_gateway_address_to_anonymous_calle
         async with serve(create_http_app(Gateway(Config(GATEWAY), upstream), sign_in=True)) as base, httpx2.AsyncClient() as anonymous:
             metadata = await anonymous.get(base + "/.well-known/oauth-authorization-server")
             registration = await anonymous.post(base + "/register", json={})
+        with pytest.raises(DiscoveryElsewhere) as elsewhere:
+            await discover(upstream, Config(GATEWAY).base_url, "send a key")
     assert (metadata.status_code, registration.status_code) == (404, 502)
-    assert metadata.json() == registration.json()
-    assert "example.com" not in metadata.text
-    assert "internal-gateway.example.com" in caplog.text and "PROXY_BASE_URL" in caplog.text
+    assert metadata.json() == registration.json() == {"error": MISCONFIGURED}
+    assert caplog.messages == [str(elsewhere.value)] * 2
 
 
 async def test_token_relay_renews_a_sign_in_without_other_callers_cookies():
