@@ -262,10 +262,41 @@ process to apply updates; connected clients can keep the same MCP URL.
 
 Put an HTTPS reverse proxy in front of port 8080. The MCP endpoint is `/mcp` and
 the process health endpoint is `/healthz`. The public URL configures accepted
-Host and Origin values. One installation connects to one trusted gateway.
+Host and Origin values and the address the sign-in metadata gives clients, so set
+`LITELLM_MCP_PUBLIC_URL` whenever the connector sits behind a TLS proxy. One
+installation connects to one trusted gateway.
 
-Do **not** set `LITELLM_API_KEY` on the hosted server. Every client supplies its
-own personal gateway credential:
+Do **not** set `LITELLM_API_KEY` on the hosted server. Every client uses its own
+gateway identity. A client added by URL alone signs in through the gateway in the
+browser:
+
+```json
+{
+  "mcpServers": {
+    "litellm-admin": {
+      "url": "https://admin-mcp.example.com/mcp"
+    }
+  }
+}
+```
+
+The connector answers a request without a credential with standard MCP OAuth
+metadata that sends the client to the gateway's sign-in page. The client then
+holds the user's own gateway credential, the same kind `lite login` stores, which
+works on every gateway route that user can reach, model calls included, for the
+gateway's `CLI_JWT_EXPIRATION_HOURS` (24 by default), and the client renews it on
+its own. The gateway only returns a sign-in to a loopback callback such as
+`http://localhost:<port>`, so this works for clients that finish the sign-in on
+the user's machine, such as Claude Code. Clients whose sign-in returns anywhere
+else, such as Cursor's `cursor://` app link, Claude Desktop and claude.ai custom
+connectors, get an error page from the gateway and need the bearer header below
+instead. Browser sign-in needs a gateway
+that publishes `/.well-known/litellm-cli-auth` (LiteLLM v1.99.0 or later). The
+sign-in page opens on `LITELLM_BASE_URL` itself, so set it to the address users
+reach the gateway at in their browser, the one the gateway's `PROXY_BASE_URL`
+names, never an address only the connector can reach.
+
+A client can instead send a gateway virtual key or JWT as a bearer header:
 
 ```json
 {
@@ -278,11 +309,9 @@ own personal gateway credential:
 }
 ```
 
-Client configuration varies; use a client that supports Streamable HTTP and
-bearer headers. Send a gateway virtual key or JWT as the bearer credential.
-Browser sign-in is only for local stdio runs. The gateway checks access to the
-requested resource. No shared admin credential is stored by the
-HTTP service.
+Client configuration varies, so use a client that supports Streamable HTTP. The
+gateway checks access to the requested resource. No shared admin credential is
+stored by the HTTP service.
 
 Docker is also supported:
 

@@ -2,21 +2,24 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import json
+import logging
+from urllib.parse import parse_qsl, urlencode
 
+import httpx2
 from mcp import types
 from mcp.server import Server
 from mcp.server.subscriptions import InMemorySubscriptionBus, ListenHandler
-from mcp.server.transport_security import TransportSecuritySettings
+from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
 from mcp.shared.exceptions import MCPError
 from mcp.shared.subscriptions import ToolsListChanged
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
 
 from . import __version__
 from .catalog import BY_NAME
 from .gateway import HELPERS, AdminError, Gateway, NotAdmin, valid_credential
-from .signin import ELSEWHERE, LINK_AFTER_SECONDS, BrowserSignIn, Pending
+from .signin import ELSEWHERE, LINK_AFTER_SECONDS, BrowserSignIn, DiscoveryElsewhere, Pending, discover
 
 
 SIGN_IN = types.Tool(name="sign_in", inputSchema={"type": "object", "properties": {"callback_url": {"type": "string",
@@ -26,6 +29,19 @@ SIGN_IN = types.Tool(name="sign_in", inputSchema={"type": "object", "properties"
     f"also does instead of running. Waits up to {LINK_AFTER_SECONDS} seconds for approval in the browser window it "
     "opens, and otherwise returns the sign-in link to show the user.",
     annotations=types.ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+PROTECTED_RESOURCE = "/.well-known/oauth-protected-resource"
+AUTHORIZATION_SERVER = "/.well-known/oauth-authorization-server"
+SIGN_IN_PATHS = frozenset({PROTECTED_RESOURCE, PROTECTED_RESOURCE + "/mcp", AUTHORIZATION_SERVER, "/authorize", "/token",
+                           "/register"})
+GATEWAY_METADATA = ("registration_endpoint", "revocation_endpoint", "response_types_supported", "grant_types_supported",
+                    "code_challenge_methods_supported", "token_endpoint_auth_methods_supported",
+                    "revocation_endpoint_auth_methods_supported")
+SIGN_IN_GRANTS = ("authorization_code", "refresh_token")
+RELAYED_TOKEN_HEADERS = ("pragma", "retry-after")
+TOKEN_REQUEST_LIMIT = 65_536
+BEARER_INSTEAD = "send a gateway key as the Authorization bearer header"
+MISCONFIGURED = f"Browser sign-in is misconfigured on this server and its log says why; {BEARER_INSTEAD} instead."
+logger = logging.getLogger(__name__)
 
 
 def bearer(headers) -> str:
@@ -151,18 +167,84 @@ def create_server(gateway: Gateway, *, http: bool = False, sign_in: BrowserSignI
         on_subscriptions_listen=ListenHandler(changes) if sign_in is not None else None)
 
 
+def public_base(gateway: Gateway, request: Request) -> str:
+    return gateway.config.public_url or str(request.base_url).rstrip("/")
+
+
+def sign_in_routes(gateway: Gateway) -> list[Route]:
+    def with_contract(answer, unavailable_status=None):
+        async def route(request):
+            try:
+                return await answer(request, await discover(gateway.client, gateway.config.base_url, BEARER_INSTEAD))
+            except DiscoveryElsewhere as exc:
+                logger.warning("%s", exc)
+                return JSONResponse({"error": MISCONFIGURED}, status_code=unavailable_status or exc.status)
+            except AdminError as exc:
+                return JSONResponse({"error": str(exc)}, status_code=unavailable_status or exc.status)
+        return route
+
+    async def protected_resource(request):
+        base = public_base(gateway, request)
+        return JSONResponse({"resource": base + "/mcp", "authorization_servers": [base], "bearer_methods_supported": ["header"]})
+
+    async def authorization_server(request, contract):
+        base = public_base(gateway, request)
+        metadata = {name: contract[name] for name in GATEWAY_METADATA if name in contract}
+        grants = [grant for grant in metadata.get("grant_types_supported", SIGN_IN_GRANTS) if grant in SIGN_IN_GRANTS]
+        return JSONResponse({"issuer": base, "authorization_endpoint": base + "/authorize", "token_endpoint": base + "/token",
+                             **metadata, "grant_types_supported": grants})
+
+    async def authorize(request, contract):
+        query = [(name, value) for name, value in request.query_params.multi_items() if name != "resource"]
+        return RedirectResponse(contract["authorization_endpoint"] + "?" + urlencode([*query, ("resource", contract["resource"])]),
+                                status_code=302)
+
+    async def token(request, contract):
+        body = b""
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > TOKEN_REQUEST_LIMIT:
+                raise AdminError("The token request is too large.", 413)
+        form = {**dict(parse_qsl(body.decode(errors="replace"), keep_blank_values=True)), "resource": contract["resource"]}
+        if form.get("grant_type") not in SIGN_IN_GRANTS:
+            return JSONResponse({"error": "unsupported_grant_type"}, status_code=400)
+        try:
+            answer = await gateway.client.post(contract["token_endpoint"], data=form, headers={"Cookie": ""},
+                                               follow_redirects=False)
+        except httpx2.RequestError:
+            raise AdminError("The gateway's token request could not be completed.", 504) from None
+        return Response(answer.content, answer.status_code, media_type=answer.headers.get("content-type"),
+                        headers={name: answer.headers[name] for name in RELAYED_TOKEN_HEADERS if name in answer.headers})
+
+    async def register(request, contract):
+        return RedirectResponse(contract["registration_endpoint"], status_code=307)
+
+    return [Route(PROTECTED_RESOURCE, protected_resource), Route(PROTECTED_RESOURCE + "/mcp", protected_resource),
+            Route(AUTHORIZATION_SERVER, with_contract(authorization_server, unavailable_status=404)),
+            Route("/authorize", with_contract(authorize)), Route("/token", with_contract(token), methods=["POST"]),
+            Route("/register", with_contract(register), methods=["POST"])]
+
+
 class RequireGatewayCredential:
-    def __init__(self, app, gateway):
-        self.app, self.gateway = app, gateway
+    def __init__(self, app, gateway, security, sign_in=False):
+        self.app, self.gateway, self.sign_in = app, gateway, sign_in
+        self.hosts = TransportSecurityMiddleware(security)
+        self.public = frozenset({"/healthz", *(SIGN_IN_PATHS if sign_in else ())})
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"].rstrip("/") != "/healthz":
+        path = scope["path"].rstrip("/") if scope["type"] == "http" else None
+        if self.sign_in and path not in {None, "/healthz"} and (rejected := await self.hosts.validate_request(Request(scope))):
+            return await rejected(scope, receive, send)
+        if path is not None and path not in self.public:
+            request = Request(scope)
             try:
-                await self.gateway.authorize(bearer(Request(scope).headers))
+                await self.gateway.authorize(bearer(request.headers))
             except AdminError as exc:
                 status = exc.status if exc.status in {401, 403} else 503
+                challenge = (f'Bearer resource_metadata="{public_base(self.gateway, request)}{PROTECTED_RESOURCE}/mcp"'
+                             if self.sign_in else "Bearer")
                 response = JSONResponse({"error": str(exc)}, status_code=status,
-                    headers={"Cache-Control": "no-store", **({"WWW-Authenticate": "Bearer"} if status == 401 else {})})
+                    headers={"Cache-Control": "no-store", **({"WWW-Authenticate": challenge} if status == 401 else {})})
                 return await response(scope, receive, send)
         async def private_send(message):
             if message["type"] == "http.response.start":
@@ -171,7 +253,7 @@ class RequireGatewayCredential:
         await self.app(scope, receive, private_send)
 
 
-def create_http_app(gateway: Gateway):
+def create_http_app(gateway: Gateway, *, sign_in: bool = False):
     if gateway.config.api_key:
         raise ValueError("Do not set LITELLM_API_KEY on an HTTP server; each client must send its own bearer credential.")
     async def health(request):
@@ -184,7 +266,7 @@ def create_http_app(gateway: Gateway):
     )
     app = create_server(gateway, http=True).streamable_http_app(
         stateless_http=True, json_response=True, max_request_body_size=256_000,
-        transport_security=security, custom_starlette_routes=[Route("/healthz", health)],
+        transport_security=security, custom_starlette_routes=[Route("/healthz", health), *(sign_in_routes(gateway) if sign_in else ())],
     )
     original_lifespan = app.router.lifespan_context
     @asynccontextmanager
@@ -192,5 +274,5 @@ def create_http_app(gateway: Gateway):
         async with gateway, original_lifespan(app):
             yield
     app.router.lifespan_context = lifespan
-    app.add_middleware(RequireGatewayCredential, gateway=gateway)
+    app.add_middleware(RequireGatewayCredential, gateway=gateway, security=security, sign_in=sign_in)
     return app
