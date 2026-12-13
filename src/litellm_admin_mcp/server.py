@@ -254,6 +254,8 @@ class RequireGatewayCredential:
 
 
 def create_http_app(gateway: Gateway, *, sign_in: bool = False):
+    if gateway.config.iap_oauth_client_file:
+        raise ValueError("Google browser IAP credentials are supported only for local stdio clients, not shared HTTP servers.")
     if gateway.config.api_key:
         raise ValueError("Do not set LITELLM_API_KEY on an HTTP server; each client must send its own bearer credential.")
     async def health(request):

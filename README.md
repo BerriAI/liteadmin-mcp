@@ -104,6 +104,85 @@ configured on the gateway. Use stored credential names or gateway environment
 references; keep provider secrets out of chat. Adding a gateway model does not
 provision provider-side access or test inference.
 
+## Gateways behind Google Identity-Aware Proxy (IAP)
+
+Local stdio clients can authenticate to an IAP-protected gateway without a VPN.
+This is separate from LiteLLM authentication: the connector sends the Google ID
+token in `Proxy-Authorization` and keeps the caller's LiteLLM key or JWT in
+`Authorization`. Signing in to the gateway in a browser alone does not give the
+connector your browser's IAP cookies.
+
+An IAP administrator must first create a **Desktop app** OAuth client, add its
+client ID to the IAP application's **programmatic access allowlist**, and grant
+the user access to that IAP application. Download the Desktop client JSON file
+and keep it private. This is the Desktop client's ID, not the IAP web client's
+ID. See Google's [desktop programmatic authentication guide](https://cloud.google.com/iap/docs/authentication-howto#authenticate_from_a_desktop_app)
+and [separate authorization headers](https://cloud.google.com/iap/docs/authentication-howto#authenticate_from_proxy-authorization_header).
+
+Install the optional Google dependencies and sign in once from a terminal on
+the computer running the connector:
+
+```sh
+uv tool install 'litellm-admin-mcp[iap] @ git+https://github.com/BerriAI/liteadmin-mcp.git@main'
+export LITELLM_BASE_URL=https://your-iap-gateway.example.com
+export LITELLM_IAP_OAUTH_CLIENT_FILE=/absolute/private/path/desktop-client.json
+litellm-admin-mcp iap-login
+```
+
+`iap-login` opens Google's consent page, uses PKCE with a loopback callback,
+and waits up to five minutes. The Google login must finish before starting the
+MCP connection. The connector never opens a Google login window in response to
+an admin operation. If the Google sign-in is missing or cannot refresh, tools
+return guidance to run `iap-login` instead of hanging during discovery.
+
+Use the same two environment variables in the MCP client's local server config:
+
+```json
+{
+  "mcpServers": {
+    "litellm-admin": {
+      "command": "litellm-admin-mcp",
+      "env": {
+        "LITELLM_BASE_URL": "https://your-iap-gateway.example.com",
+        "LITELLM_IAP_OAUTH_CLIENT_FILE": "/absolute/private/path/desktop-client.json",
+        "LITELLM_ADMIN_READ_ONLY": "true"
+      }
+    }
+  }
+}
+```
+
+Use the installed executable's absolute path if your MCP client does not share
+your shell's PATH. You still need a LiteLLM credential: supply `LITELLM_API_KEY`
+through your client's private environment settings, or use the connector's
+existing LiteLLM browser sign-in. IAP authentication covers gateway discovery,
+LiteLLM sign-in exchanges, refresh/revocation and every admin API request.
+
+Google credentials are stored separately under
+`~/.config/litellm-admin-mcp/iap/` (or `$XDG_CONFIG_HOME`), keyed by gateway and
+Desktop client ID. Files use mode 0600 and the directory uses 0700 on Unix;
+Windows relies on user-profile permissions. Refresh happens before expiry and
+concurrent requests share it. A per-record OS lock coordinates refresh, login
+commits and local logout across processes, including cancelled tool calls.
+IAP rejections are reported
+separately from LiteLLM rejections and do not erase your LiteLLM sign-in.
+Gateway operations are never replayed automatically. If a write returns success
+but its subsequent permission check fails, its result stays private and the error
+tells you to check gateway state before trying that change again.
+
+`litellm-admin-mcp iap-logout` removes this **local** Google sign-in; it does not
+revoke the Google grant or sign out of LiteLLM. Already issued tokens can remain
+valid until expiry. To revoke the grant, remove the application's access in
+your Google Account, which may affect other uses of the same OAuth application.
+Use the existing `logout` command to sign out of LiteLLM before removing IAP
+access if you also want its refresh token revoked.
+
+This mode is for local user credentials, not shared HTTP servers, service-account
+authentication or authentication of remote MCP clients to the connector. Google
+context-aware access policies can prevent refresh and require a fresh login.
+The gateway must be reachable over HTTPS, and both IAP and LiteLLM must authorize
+the user. Leave `LITELLM_IAP_OAUTH_CLIENT_FILE` unset for gateways without IAP.
+
 ## What it exposes
 
 The [reviewed catalog](src/litellm_admin_mcp/operations.json) contains 65 operations:
@@ -352,8 +431,8 @@ MCP, since endpoint availability depends on the gateway release.
 
 ```sh
 uv venv --python 3.12
-uv pip install -e '.[test]'
-uv run --extra test pytest
+uv pip install -e '.[test,iap]'
+uv run --extra test --extra iap pytest
 uv run python scripts/benchmark_efficiency.py
 uv build
 docker build -t litellm-admin-mcp:smoke .
