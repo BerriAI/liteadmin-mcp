@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install '.[test]' build
+      - run: pip install '.[test,iap]' build
       - run: python -m pytest -q
       - run: python -m build
       - run: docker build -t litellm-admin-mcp:smoke .

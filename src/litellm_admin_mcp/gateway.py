@@ -125,14 +125,27 @@ class Gateway:
         self._loaded_at = 0.0
         self._schema_lock = asyncio.Lock()
         self.results = ResultStore()
+        self._iap_hooks = None
 
     async def __aenter__(self):
+        iap = None
+        if self.config.iap_oauth_client_file:
+            from .iap import IAPAuth
+            iap = IAPAuth(self.config.base_url, self.config.iap_oauth_client_file)
         if self.client is None:
             self.client = httpx2.AsyncClient(timeout=httpx2.Timeout(30, read=120), follow_redirects=False)
+        if iap is not None and self._iap_hooks is None:
+            self._iap_hooks = {"request": iap.authorize, "response": iap.check_response}
+            for kind, hook in self._iap_hooks.items():
+                self.client.event_hooks[kind].append(hook)
         return self
 
     async def __aexit__(self, *args):
         self.results.clear()
+        if self._iap_hooks is not None:
+            for kind, hook in self._iap_hooks.items():
+                self.client.event_hooks[kind].remove(hook)
+            self._iap_hooks = None
         if self._owns_client and self.client is not None:
             await self.client.aclose()
             self.client = None

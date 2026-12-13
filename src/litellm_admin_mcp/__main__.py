@@ -29,8 +29,8 @@ async def sign_out(config: Config) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="LiteLLM Admin MCP connector")
-    parser.add_argument("command", nargs="?", choices=["logout"],
-                        help="logout revokes the saved browser sign-in's refresh token and removes the sign-in for LITELLM_BASE_URL")
+    parser.add_argument("command", nargs="?", choices=["logout", "iap-login", "iap-logout"],
+                        help="logout signs out of LiteLLM; iap-login/ iap-logout manage the separate local Google IAP sign-in")
     parser.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
@@ -38,7 +38,13 @@ def main():
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
     try:
         config = Config.read()
-        if args.command == "logout":
+        if args.command in {"iap-login", "iap-logout"}:
+            from .iap import IAPAuth
+            if not config.iap_oauth_client_file:
+                raise AdminError("Set LITELLM_IAP_OAUTH_CLIENT_FILE to a Google Desktop app OAuth client JSON file.")
+            iap = IAPAuth(config.base_url, config.iap_oauth_client_file)
+            print(iap.login() if args.command == "iap-login" else iap.logout())
+        elif args.command == "logout":
             print(asyncio.run(sign_out(config)))
         elif args.transport == "stdio":
             asyncio.run(run_stdio(config))
@@ -48,7 +54,8 @@ def main():
     except KeyboardInterrupt:
         pass
     except AdminError as exc:
-        parser.exit(1, f"LiteLLM Admin MCP could not {'sign out' if args.command else 'start'}: {exc}\n")
+        action = "sign out" if args.command == "logout" else args.command or "start"
+        parser.exit(1, f"LiteLLM Admin MCP could not {action}: {exc}\n")
     except Exception as exc:
         # Transport exceptions can include response bodies/headers. Do not print them.
         parser.exit(1, f"LiteLLM Admin MCP could not start ({type(exc).__name__}). Check its configuration and gateway connection.\n")

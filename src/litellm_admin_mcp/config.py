@@ -42,9 +42,12 @@ class Config:
     public_url: str = ""
     response_view: str = "compact"
     schema_mode: str = "full"
+    iap_oauth_client_file: str = ""
 
     def __post_init__(self):
         object.__setattr__(self, "base_url", gateway_origin(self.base_url))
+        if self.iap_oauth_client_file and not self.base_url.startswith("https://"):
+            raise ValueError("Google IAP requires an HTTPS gateway")
         if self.response_view not in {"full", "compact"}:
             raise ValueError("LITELLM_ADMIN_RESPONSE_VIEW must be full or compact")
         if self.schema_mode not in {"full", "discovery"}:
@@ -66,4 +69,5 @@ class Config:
             public_url=os.getenv("LITELLM_MCP_PUBLIC_URL", "").rstrip("/"),
             response_view=os.getenv("LITELLM_ADMIN_RESPONSE_VIEW", "compact").strip(),
             schema_mode=os.getenv("LITELLM_ADMIN_SCHEMA_MODE", "full").strip(),
+            iap_oauth_client_file=os.getenv("LITELLM_IAP_OAUTH_CLIENT_FILE", ""),
         )

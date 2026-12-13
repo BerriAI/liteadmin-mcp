@@ -19,6 +19,20 @@ to start HTTP mode with a process-wide gateway key. The gateway enforces permiss
 A current proxy-admin role is required for saved results.
 The caller's own key remains the execution identity and audit actor.
 
+Optional Google IAP authentication is a separate local stdio credential layer.
+Google's OAuth SDK handles PKCE and state validation through a loopback callback;
+the connector fixes Google's authorization and token endpoints and bounds network
+requests. The saved Google ID/access/refresh tokens and Desktop client credentials
+live in a separate owner-only store, keyed by gateway and OAuth client. The IAP
+ID token is sent only as `Proxy-Authorization` to the configured HTTPS origin;
+the caller's LiteLLM `Authorization` header is preserved. No gateway request is
+retried on IAP rejection, and IAP-generated responses cannot trigger deletion of
+the separate LiteLLM sign-in. Local Google login is explicit, never started by a
+tool. This mode is rejected for shared HTTP servers to prevent an operator's
+browser identity being silently shared with remote callers. `iap-logout` removes
+local credentials only; remote revocation is done through the user's Google
+Account and may affect other uses of the same OAuth application.
+
 The gateway evaluates the authenticated credential's route permissions and returns
 them with the current identity. The connector requires this permission response,
 filters discovery, and checks the concrete resource route before and after each
