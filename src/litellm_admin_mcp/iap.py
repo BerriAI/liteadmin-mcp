@@ -54,11 +54,24 @@ class IAPAuth:
         directory = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "litellm-admin-mcp" / "iap"
         key = hashlib.sha256((self.gateway + "\n" + self.client_id).encode()).hexdigest()
         self.path = directory / f"{key}.json"
+        try:
+            from filelock import FileLock
+        except ImportError:
+            raise IAPError("Google IAP support requires the optional dependency: install litellm-admin-mcp[iap].") from None
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        directory.chmod(0o700)
+        # OS-backed locking also covers other connector/login/logout processes.
+        # The worker holds this even when its awaiting tool call is cancelled.
+        self._store_lock = FileLock(str(self.path) + ".lock", timeout=30, mode=0o600)
         self._lock = asyncio.Lock()
 
     def save(self, credentials):
+        with self._store_lock:
+            self._save(credentials)
+
+    def _save(self, credentials):
         if (credentials.client_id != self.client_id or not credentials.refresh_token
-                or not credentials.id_token or credentials.expiry is None):
+                or not isinstance(credentials.id_token, str) or not credentials.id_token or credentials.expiry is None):
             raise IAPError("Google did not return renewable IAP credentials. " + LOGIN_HELP)
         try:
             valid_credential(credentials.id_token)
@@ -79,6 +92,15 @@ class IAPAuth:
             staged.unlink(missing_ok=True)
 
     def _token(self):
+        try:
+            with self._store_lock:
+                return self._locked_token()
+        except IAPError:
+            raise
+        except Exception:
+            raise IAPError("Google IAP credentials are unavailable or busy; try again after the other login operation finishes.") from None
+
+    def _locked_token(self):
         Credentials, Request = google_credentials()
         try:
             record = json.loads(self.path.read_text())
@@ -97,6 +119,8 @@ class IAPAuth:
                     transport.session.close()
                 self.save(credentials)
                 token = credentials.id_token
+            if not isinstance(token, str):
+                raise ValueError()
             return valid_credential(token)
         except Exception:
             # SDK errors may contain token endpoint bodies, credentials or URLs.
@@ -143,7 +167,8 @@ class IAPAuth:
         return "Signed in to Google for IAP. The connector will refresh this local sign-in when needed. LiteLLM authentication is separate."
 
     def logout(self):
-        self.path.unlink(missing_ok=True)
+        with self._store_lock:
+            self.path.unlink(missing_ok=True)
         return ("Removed the local Google IAP sign-in for this gateway and OAuth client. "
                 "Already issued tokens may remain valid until expiry. To revoke the Google grant, remove this app's "
                 "access in your Google Account; that may also affect other uses of the same OAuth application. "

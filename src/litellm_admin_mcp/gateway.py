@@ -385,5 +385,11 @@ class Gateway:
         result = await self._request(item.method, path, credential, params=query, **body,
             read_only=item.read_only, max_bytes=MAX_RESULT_BYTES,
             headers=headers)
-        authorization = await self._verify(credential, principal, tool=name, path=path)
+        try:
+            authorization = await self._verify(credential, principal, tool=name, path=path)
+        except AdminError as exc:
+            if item.read_only:
+                raise
+            raise AdminError("The gateway returned success for this change, but access could not be rechecked. "
+                             "Check gateway state before repeating this change. " + str(exc), exc.status) from None
         return self._view(name, safe_result(result, credential), credential, principal, view if authorization.allow_snapshots else "full", path=path)

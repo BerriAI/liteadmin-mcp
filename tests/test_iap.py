@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import stat
+import subprocess
+import sys
 import threading
 import time
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -10,6 +12,7 @@ from urllib.request import urlopen
 
 import httpx2
 import pytest
+pytest.importorskip("filelock")
 Credentials = pytest.importorskip("google.oauth2.credentials").Credentials
 
 from conftest import SignInGateway, StubGateway, connected, data
@@ -344,3 +347,95 @@ async def test_iap_denial_does_not_remove_litellm_signin(iap, tmp_path):
                 assert result.is_error and "IAP" in result.content[0].text
     assert store.load(GATEWAY) == saved
     assert not stub.revocations
+
+
+def delayed_refresh(monkeypatch):
+    started, finish = threading.Event(), threading.Event()
+    calls = []
+    def refresh(self, request):
+        calls.append(True)
+        started.set()
+        assert finish.wait(5), "test did not release refresh"
+        self.token = "fresh-access"
+        self._id_token = "fresh-id"
+        self.expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=1)
+    monkeypatch.setattr(Credentials, "refresh", refresh)
+    return started, finish, calls
+
+
+async def test_logout_in_another_process_cannot_be_undone_by_inflight_refresh(iap, monkeypatch):
+    iap.save(credentials(expired=True))
+    started, finish, calls = delayed_refresh(monkeypatch)
+    pending = asyncio.create_task(iap.authorize(httpx2.Request("GET", GATEWAY)))
+    assert await asyncio.to_thread(started.wait, 3)
+    code = "from litellm_admin_mcp.iap import IAPAuth; import sys; print('started', flush=True); print(IAPAuth(sys.argv[1], sys.argv[2]).logout())"
+    process = subprocess.Popen([sys.executable, "-c", code, GATEWAY, iap.client_file], stdout=subprocess.PIPE, text=True)
+    try:
+        assert await asyncio.to_thread(process.stdout.readline) == "started\n"
+        await asyncio.sleep(.1)
+    finally:
+        finish.set()
+    await pending
+    output, _ = await asyncio.to_thread(process.communicate, timeout=5)
+    assert process.returncode == 0 and "Removed the local" in output
+    assert not iap.path.exists()
+
+
+async def test_refresh_cannot_overwrite_a_new_login(iap, monkeypatch):
+    iap.save(credentials(expired=True))
+    started, finish, calls = delayed_refresh(monkeypatch)
+    pending = asyncio.create_task(iap.authorize(httpx2.Request("GET", GATEWAY)))
+    assert await asyncio.to_thread(started.wait, 3)
+    other = IAPAuth(GATEWAY, iap.client_file)
+    login = asyncio.create_task(asyncio.to_thread(other.save, credentials(id_token="new-account-id")))
+    try:
+        await asyncio.sleep(.03)
+    finally:
+        finish.set()
+    await asyncio.gather(pending, login)
+    assert json.loads(iap.path.read_text())["id_token"] == "new-account-id"
+
+
+async def test_cancelling_request_does_not_start_a_duplicate_refresh(iap, monkeypatch):
+    iap.save(credentials(expired=True))
+    started, finish, calls = delayed_refresh(monkeypatch)
+    first = asyncio.create_task(iap.authorize(httpx2.Request("GET", GATEWAY)))
+    assert await asyncio.to_thread(started.wait, 3)
+    first.cancel()
+    second = asyncio.create_task(iap.authorize(httpx2.Request("GET", GATEWAY)))
+    try:
+        await asyncio.sleep(.03)
+    finally:
+        finish.set()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    await second
+    assert len(calls) == 1
+
+
+async def test_successful_write_then_iap_denial_warns_before_manual_retry(iap):
+    iap.save(credentials())
+    stub = StubGateway()
+    def handle(request):
+        if request.url.path == "/user/info" and stub.writes:
+            return httpx2.Response(401, headers={"x-goog-iap-generated-response": "true"})
+        return stub.handle(request)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as client:
+        async with Gateway(Config(GATEWAY, api_key="alice-admin", iap_oauth_client_file=iap.client_file), client) as gateway:
+            async with connected(gateway) as session:
+                result = await session.call_tool("create_key", {"body": {"key_alias": "once"}})
+    assert result.is_error
+    assert "returned success" in result.content[0].text
+    assert "Check gateway state before repeating" in result.content[0].text
+    assert "sk-created" not in result.content[0].text
+    assert len(stub.keys) == len(stub.writes) == 1
+
+
+@pytest.mark.parametrize("token", [["a"], 10, True, {"x": "y"}])
+async def test_saved_id_token_must_be_a_string(iap, token):
+    iap.save(credentials())
+    record = json.loads(iap.path.read_text())
+    record["id_token"] = token
+    iap.path.write_text(json.dumps(record))
+    with pytest.raises(AdminError, match="iap-login"):
+        await iap.authorize(httpx2.Request("GET", GATEWAY))

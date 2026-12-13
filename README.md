@@ -162,9 +162,13 @@ Google credentials are stored separately under
 `~/.config/litellm-admin-mcp/iap/` (or `$XDG_CONFIG_HOME`), keyed by gateway and
 Desktop client ID. Files use mode 0600 and the directory uses 0700 on Unix;
 Windows relies on user-profile permissions. Refresh happens before expiry and
-concurrent requests in one process share it. IAP rejections are reported
+concurrent requests share it. A per-record OS lock coordinates refresh, login
+commits and local logout across processes, including cancelled tool calls.
+IAP rejections are reported
 separately from LiteLLM rejections and do not erase your LiteLLM sign-in.
-Gateway operations are never replayed automatically.
+Gateway operations are never replayed automatically. If a write returns success
+but its subsequent permission check fails, its result stays private and the error
+tells you to check gateway state before trying that change again.
 
 `litellm-admin-mcp iap-logout` removes this **local** Google sign-in; it does not
 revoke the Google grant or sign out of LiteLLM. Already issued tokens can remain
@@ -427,8 +431,8 @@ MCP, since endpoint availability depends on the gateway release.
 
 ```sh
 uv venv --python 3.12
-uv pip install -e '.[test]'
-uv run --extra test pytest
+uv pip install -e '.[test,iap]'
+uv run --extra test --extra iap pytest
 uv run python scripts/benchmark_efficiency.py
 uv build
 docker build -t litellm-admin-mcp:smoke .
