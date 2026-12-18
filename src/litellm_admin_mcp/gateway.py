@@ -91,11 +91,16 @@ MCP_SECRET_FIELDS = {
 }
 
 
-def safe_result(value: Any, credential: str, *, mcp: bool = False) -> Any:
+def safe_result(value: Any, credential: str, *, mcp: bool = False, schema: bool = False) -> Any:
     """Keep new virtual keys usable, but never return provider/authentication secrets."""
     if isinstance(value, dict):
         result = {}
         for key, item in value.items():
+            if schema and key in {"properties", "patternProperties", "$defs", "definitions"} and isinstance(item, dict):
+                # These keys name arguments. Their values are schemas, not server configuration.
+                result[key] = {name: safe_result(spec, credential, mcp=True, schema=True)
+                               for name, spec in item.items() if isinstance(spec, (dict, bool))}
+                continue
             if mcp and key.lower() in MCP_SECRET_FIELDS:
                 item = "[redacted]"
             elif (mcp and isinstance(item, str) and key.lower().endswith(("url", "uri", "endpoint", "issuer", "spec_path"))
@@ -112,10 +117,11 @@ def safe_result(value: Any, credential: str, *, mcp: bool = False) -> Any:
                                  "client_secret", "authorization", "authentication_token", "credential_values"}:
                 if not (key.lower() in {"api_key", "token"} and isinstance(item, str) and re.fullmatch(r"[a-f0-9]{64}", item)):
                     item = "[redacted]"
-            result[key] = safe_result(item, credential, mcp=mcp)
+            nested_schema = mcp and key in {"inputSchema", "outputSchema", "input_schema", "output_schema"}
+            result[key] = safe_result(item, credential, mcp=mcp, schema=schema or nested_schema)
         return result
     if isinstance(value, list):
-        return [safe_result(item, credential, mcp=mcp) for item in value]
+        return [safe_result(item, credential, mcp=mcp, schema=schema) for item in value]
     if isinstance(value, str):
         try:
             decoded = json.loads(value)

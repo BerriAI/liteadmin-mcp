@@ -166,3 +166,16 @@ async def test_empty_accepted_mcp_deletions(management, tool, field):
     async with session_for(management) as session:
         assert data(await session.call_tool(tool, {"path": {field: "demo"}})) == {"status": 202}
     assert len(management.calls) == 1
+
+
+async def test_mcp_tool_schema_preserves_argument_definitions(management):
+    schema = {"type": "object", "properties": {
+        "command": {"type": "string"}, "args": {"type": "array", "items": {"type": "string"}},
+        "config": {"type": "object", "properties": {"headers": {"type": "object"}, "env": {"type": "object"}}},
+        "credentials": {"type": "string", "writeOnly": True},
+    }}
+    management.reply = httpx2.Response(200, json={"tools": [
+        {"name": "demo", "inputSchema": schema, "credentials": {"auth_value": "private"}}]})
+    async with session_for(management) as session:
+        tool, = data(await session.call_tool("list_mcp_tools", {}))["tools"]
+        assert tool == {"name": "demo", "inputSchema": schema, "credentials": "[redacted]"}
