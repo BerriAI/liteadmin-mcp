@@ -2,6 +2,8 @@
 from copy import deepcopy
 from typing import Any
 
+from .skills import form_schema
+
 
 class SchemaError(ValueError):
     pass
@@ -26,7 +28,7 @@ def resolve(spec: dict, value: dict) -> dict:
     return value
 
 
-def tool_schema(spec: dict, path_item: dict, operation: dict) -> dict:
+def tool_schema(spec: dict, path_item: dict, operation: dict, *, skill_form: bool = False) -> dict:
     groups: dict[str, dict] = {}
     # Operation-level parameters override matching path-level parameters.
     parameters = {}
@@ -42,12 +44,18 @@ def tool_schema(spec: dict, path_item: dict, operation: dict) -> dict:
     required = [name for name, group in groups.items() if group.get("required")]
     if "requestBody" in operation:
         body = resolve(spec, operation["requestBody"])
-        media = body.get("content", {}).get("application/json")
-        if not media:
-            raise SchemaError("Administrative tools require JSON request bodies")
-        groups["body"] = deepcopy(media.get("schema", {"type": "object"}))
-        if body.get("required"):
+        if skill_form:
+            media = body["content"]["multipart/form-data"]
+            groups["body"] = form_schema(resolve(spec, media["schema"]))
+        else:
+            media = body.get("content", {}).get("application/json")
+            if not media:
+                raise SchemaError("Administrative tools require JSON request bodies")
+            groups["body"] = deepcopy(media.get("schema", {"type": "object"}))
+        if skill_form or body.get("required"):
             required.append("body")
+    elif skill_form:
+        raise SchemaError("Missing skill upload form")
     root = {"type": "object", "properties": groups, "additionalProperties": False}
     if required:
         root["required"] = required

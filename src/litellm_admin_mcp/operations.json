@@ -455,5 +455,390 @@
     "operation_id": "delete_budget_budget_delete_post",
     "summary": "Delete Budget",
     "name": "delete_budget"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server",
+    "operation_id": "fetch_all_mcp_servers_v1_mcp_server_get",
+    "summary": "List MCP servers available to the caller",
+    "name": "list_mcp_servers"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/{server_id}",
+    "operation_id": "fetch_mcp_server_v1_mcp_server__server_id__get",
+    "summary": "Inspect an MCP server by ID",
+    "name": "get_mcp_server"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/server",
+    "operation_id": "add_mcp_server_v1_mcp_server_post",
+    "summary": "Add an MCP server directly as a proxy admin",
+    "name": "create_mcp_server"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/mcp/server",
+    "operation_id": "edit_mcp_server_v1_mcp_server_put",
+    "summary": "Update an MCP server and its access settings",
+    "name": "update_mcp_server"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/server/{server_id}",
+    "operation_id": "remove_mcp_server_v1_mcp_server__server_id__delete",
+    "summary": "Remove an MCP server by ID",
+    "name": "delete_mcp_server"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/server/import",
+    "operation_id": "import_mcp_servers_v1_mcp_server_import_post",
+    "summary": "Import multiple MCP servers and check each result for partial failures",
+    "name": "import_mcp_servers"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/server/register",
+    "operation_id": "register_mcp_server_v1_mcp_server_register_post",
+    "summary": "Submit an MCP server for admin review as a team member with a team-scoped credential",
+    "name": "register_mcp_server"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/submissions",
+    "operation_id": "get_mcp_server_submissions_v1_mcp_server_submissions_get",
+    "summary": "List pending MCP server submissions for review",
+    "name": "list_mcp_server_submissions"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/mcp/server/{server_id}/approve",
+    "operation_id": "approve_mcp_server_submission_v1_mcp_server__server_id__approve_put",
+    "summary": "Approve a submitted MCP server",
+    "name": "approve_mcp_server"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/mcp/server/{server_id}/reject",
+    "operation_id": "reject_mcp_server_submission_v1_mcp_server__server_id__reject_put",
+    "summary": "Reject a submitted MCP server",
+    "name": "reject_mcp_server"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/discover",
+    "operation_id": "discover_mcp_servers_v1_mcp_discover_get",
+    "summary": "Discover MCP servers on the gateway",
+    "name": "discover_mcp_servers"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/health",
+    "operation_id": "health_check_servers_v1_mcp_server_health_get",
+    "summary": "Check MCP server health",
+    "name": "get_mcp_server_health"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/access_groups",
+    "operation_id": "get_mcp_access_groups_v1_mcp_access_groups_get",
+    "summary": "List MCP access groups",
+    "name": "list_mcp_access_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/tools",
+    "operation_id": "get_mcp_tools_v1_mcp_tools_get",
+    "summary": "List available MCP tools",
+    "name": "list_mcp_tools"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/server/{server_id}/pin",
+    "operation_id": "pin_mcp_server_tools_v1_mcp_server__server_id__pin_post",
+    "summary": "Pin the current MCP tool list and schemas for all callers",
+    "name": "pin_mcp_server_tools"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/server/{server_id}/pin",
+    "operation_id": "unpin_mcp_server_tools_v1_mcp_server__server_id__pin_delete",
+    "summary": "Resume serving the live upstream MCP tool list",
+    "name": "unpin_mcp_server_tools"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/{server_id}/oauth-user-credential/status",
+    "operation_id": "get_mcp_oauth_user_credential_status_v1_mcp_server__server_id__oauth_user_credential_status_get",
+    "summary": "Check the caller's OAuth connection status for an MCP server",
+    "name": "get_mcp_oauth_status"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/user-credentials",
+    "operation_id": "list_mcp_user_credentials_v1_mcp_user_credentials_get",
+    "summary": "List the caller's connected MCP servers",
+    "name": "list_mcp_connections"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/toolset",
+    "operation_id": "fetch_mcp_toolsets_v1_mcp_toolset_get",
+    "summary": "List available MCP toolsets",
+    "name": "list_mcp_toolsets"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/toolset/{toolset_id}",
+    "operation_id": "fetch_mcp_toolset_v1_mcp_toolset__toolset_id__get",
+    "summary": "Inspect a named selection of MCP tools",
+    "name": "get_mcp_toolset"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/toolset",
+    "operation_id": "add_mcp_toolset_v1_mcp_toolset_post",
+    "summary": "Create a named selection of MCP tools",
+    "name": "create_mcp_toolset"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/mcp/toolset",
+    "operation_id": "edit_mcp_toolset_v1_mcp_toolset_put",
+    "summary": "Edit an MCP toolset",
+    "name": "update_mcp_toolset"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/toolset/{toolset_id}",
+    "operation_id": "remove_mcp_toolset_v1_mcp_toolset__toolset_id__delete",
+    "summary": "Delete an MCP toolset",
+    "name": "delete_mcp_toolset"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills",
+    "operation_id": "list_skills_skill_hub_skills_get",
+    "summary": "List skills visible to the caller in Skills Hub",
+    "name": "list_skills"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}",
+    "operation_id": "get_skill_skill_hub_skills__name__get",
+    "summary": "Inspect a skill and its registry metadata",
+    "name": "get_skill"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/upload",
+    "operation_id": "upload_skill_skill_hub_skills_upload_post",
+    "summary": "Add a skill from SKILL.md or a ZIP to Skills Hub for publication or review",
+    "name": "upload_skill"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/import",
+    "operation_id": "import_skill_skill_hub_skills_import_post",
+    "summary": "Import a skill from a supported repository or skill URL",
+    "name": "import_skill"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/scan",
+    "operation_id": "scan_draft_skill_skill_hub_skills_scan_post",
+    "summary": "Scan a draft skill from either a file or a source before publication",
+    "name": "scan_skill"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/skills/{name}",
+    "operation_id": "replace_skill_metadata_skill_hub_skills__name__put",
+    "summary": "Replace skill metadata",
+    "name": "update_skill"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/skills/{name}/upload",
+    "operation_id": "replace_skill_archive_skill_hub_skills__name__upload_put",
+    "summary": "Replace the files of an existing skill",
+    "name": "replace_skill_archive"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/{name}/refresh",
+    "operation_id": "refresh_skill_skill_hub_skills__name__refresh_post",
+    "summary": "Refresh a skill from its import source",
+    "name": "refresh_skill"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/{name}/publish",
+    "operation_id": "publish_skill_skill_hub_skills__name__publish_post",
+    "summary": "Publish a skill",
+    "name": "publish_skill"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/{name}/unpublish",
+    "operation_id": "unpublish_skill_skill_hub_skills__name__unpublish_post",
+    "summary": "Unpublish a skill",
+    "name": "unpublish_skill"
+  },
+  {
+    "method": "DELETE",
+    "path": "/skill-hub/skills/{name}",
+    "operation_id": "remove_skill_skill_hub_skills__name__delete",
+    "summary": "Delete a skill from Skills Hub",
+    "name": "delete_skill"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}/content",
+    "operation_id": "skill_content_skill_hub_skills__name__content_get",
+    "summary": "Read the SKILL.md content of a skill",
+    "name": "get_skill_content"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}/archive",
+    "operation_id": "download_skill_skill_hub_skills__name__archive_get",
+    "summary": "Download a skill ZIP as base64",
+    "name": "download_skill_archive"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{plugin_name}/downloads",
+    "operation_id": "get_plugin_downloads_skill_hub_skills__plugin_name__downloads_get",
+    "summary": "Inspect skill download activity",
+    "name": "get_skill_downloads"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}/downloads/export",
+    "operation_id": "export_skill_downloads_skill_hub_skills__name__downloads_export_get",
+    "summary": "Export skill download activity as CSV",
+    "name": "export_skill_downloads"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}/versions",
+    "operation_id": "list_skill_versions_skill_hub_skills__name__versions_get",
+    "summary": "List versions of a skill",
+    "name": "list_skill_versions"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}/versions/{version_id}",
+    "operation_id": "get_skill_version_skill_hub_skills__name__versions__version_id__get",
+    "summary": "Inspect a skill version",
+    "name": "get_skill_version"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/skills/{name}/versions/{version_id}/archive",
+    "operation_id": "download_skill_version_skill_hub_skills__name__versions__version_id__archive_get",
+    "summary": "Download a skill version ZIP as base64",
+    "name": "download_skill_version"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/skills/{name}/versions/{version_id}/restore",
+    "operation_id": "restore_skill_version_skill_hub_skills__name__versions__version_id__restore_post",
+    "summary": "Restore a previous skill version",
+    "name": "restore_skill_version"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/submissions",
+    "operation_id": "list_submissions_skill_hub_submissions_get",
+    "summary": "List skill submissions visible to the caller",
+    "name": "list_skill_submissions"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/submissions/{submission_id}",
+    "operation_id": "get_submission_skill_hub_submissions__submission_id__get",
+    "summary": "Inspect a skill submission and its revision",
+    "name": "get_skill_submission"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/submissions/{submission_id}",
+    "operation_id": "edit_submission_skill_hub_submissions__submission_id__put",
+    "summary": "Edit a skill submission",
+    "name": "update_skill_submission"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/submissions/{submission_id}/upload",
+    "operation_id": "edit_submission_archive_skill_hub_submissions__submission_id__upload_put",
+    "summary": "Replace the files in a skill submission",
+    "name": "replace_skill_submission_archive"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/submissions/{submission_id}/archive",
+    "operation_id": "download_submission_skill_hub_submissions__submission_id__archive_get",
+    "summary": "Download a submitted skill ZIP as base64",
+    "name": "download_skill_submission"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/submissions/{submission_id}/scan",
+    "operation_id": "get_skill_scan_skill_hub_submissions__submission_id__scan_get",
+    "summary": "Read a skill submission scan report",
+    "name": "get_skill_submission_scan"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/submissions/{submission_id}/scan",
+    "operation_id": "start_skill_scan_skill_hub_submissions__submission_id__scan_post",
+    "summary": "Run a scan on a skill submission",
+    "name": "scan_skill_submission"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/submissions/{submission_id}/approve",
+    "operation_id": "approve_submission_skill_hub_submissions__submission_id__approve_put",
+    "summary": "Approve a skill submission",
+    "name": "approve_skill_submission"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/submissions/{submission_id}/reject",
+    "operation_id": "reject_submission_skill_hub_submissions__submission_id__reject_put",
+    "summary": "Reject a skill submission",
+    "name": "reject_skill_submission"
+  },
+  {
+    "method": "PUT",
+    "path": "/skill-hub/submissions/{submission_id}/withdraw",
+    "operation_id": "withdraw_submission_skill_hub_submissions__submission_id__withdraw_put",
+    "summary": "Withdraw a skill submission",
+    "name": "withdraw_skill_submission"
+  },
+  {
+    "method": "GET",
+    "path": "/skill-hub/refresh-schedule",
+    "operation_id": "get_refresh_schedule_skill_hub_refresh_schedule_get",
+    "summary": "Inspect the skill refresh schedule",
+    "name": "get_skill_refresh_schedule"
+  },
+  {
+    "method": "POST",
+    "path": "/skill-hub/refresh-schedule",
+    "operation_id": "set_refresh_schedule_skill_hub_refresh_schedule_post",
+    "summary": "Configure the skill refresh schedule",
+    "name": "set_skill_refresh_schedule"
+  },
+  {
+    "method": "DELETE",
+    "path": "/skill-hub/refresh-schedule",
+    "operation_id": "cancel_refresh_schedule_skill_hub_refresh_schedule_delete",
+    "summary": "Remove the skill refresh schedule",
+    "name": "delete_skill_refresh_schedule"
   }
 ]

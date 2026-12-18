@@ -11,6 +11,7 @@ from litellm_admin_mcp.catalog import OPERATIONS
 from litellm_admin_mcp.config import Config
 from litellm_admin_mcp.gateway import AdminError, Gateway, HELPERS
 from litellm_admin_mcp.results import ResultStore
+from litellm_admin_mcp.skills import FORM_TOOLS
 
 
 async def test_discovery_keeps_named_tools_annotations_and_complete_validation(stub):
@@ -315,7 +316,10 @@ async def test_every_reviewed_operation_retains_mapping_advanced_inputs_and_resu
                       for name in re.findall(r"\{([^}]+)\}", op.path)]
         parameters += [{"in": "query", "name": "filter", "schema": {"type": "array", "items": {"type": "string"}}}]
         definition = {"operationId": op.operation_id, "parameters": parameters}
-        if op.method != "GET":
+        if op.name in FORM_TOOLS:
+            form = {"type": "object", "properties": {"file": {}}, "required": ["file"]}
+            definition["requestBody"] = {"content": {"multipart/form-data": {"schema": form}}}
+        elif op.method != "GET":
             definition["requestBody"] = {"required": True, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Body"}}}}
         spec["paths"].setdefault(op.path, {})[op.method.lower()] = definition
     calls = []
@@ -342,7 +346,9 @@ async def test_every_reviewed_operation_retains_mapping_advanced_inputs_and_resu
                 path_args = {name: "fixture" for name in re.findall(r"\{([^}]+)\}", op.path)}
                 if path_args:
                     arguments["path"] = path_args
-                if op.method != "GET":
+                if op.name in FORM_TOOLS:
+                    arguments["body"] = {"file": {"skill_md": "Example"}}
+                elif op.method != "GET":
                     arguments["body"] = {"advanced": {"enabled": False, "model_limits": {"rare/model": None, "free/model": 0}, "tags": []}}
                 jsonschema.Draft202012Validator(detail["inputSchema"]).validate(arguments)
                 assert data(await session.call_tool(op.name, arguments)) == result
@@ -351,9 +357,11 @@ async def test_every_reviewed_operation_retains_mapping_advanced_inputs_and_resu
                 assert request.url.path == re.sub(r"\{[^}]+\}", "fixture", op.path)
                 assert request.url.params.get_list("filter") == ["first", "second"]
                 assert request.headers["litellm-changed-by"] == "admin"
-                if "body" in arguments:
+                if op.name in FORM_TOOLS:
+                    assert request.headers["content-type"].startswith("multipart/form-data")
+                elif "body" in arguments:
                     assert json.loads(request.content) == arguments["body"]
-    assert len(calls) == 65
+    assert len(calls) == len(OPERATIONS)
 
 
 @pytest.mark.parametrize("config", [{"schema_mode": "unknown"}, {"response_view": "unknown"}])

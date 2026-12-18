@@ -105,7 +105,7 @@ async def test_operation_id_drift_fails_closed(stub):
 
 
 def test_catalog_has_unique_stable_tools_and_preserves_existing_surface():
-    assert len(OPERATIONS) == 65
+    assert len(OPERATIONS) == 120
     assert len({o.name for o in OPERATIONS}) == len(OPERATIONS)
     assert len({(o.method, o.path) for o in OPERATIONS}) == len(OPERATIONS)
 
