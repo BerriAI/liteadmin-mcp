@@ -34,7 +34,7 @@ try:
         assert error.code == 401
         assert error.headers["Cache-Control"] == "no-store"
     assert docker("exec", name, "id", "-u") == "10001"
-    docker("exec", name, "python", "-c", "from litellm_admin_mcp.catalog import OPERATIONS; assert len(OPERATIONS) == 65")
+    docker("exec", name, "python", "-c", "from litellm_admin_mcp.catalog import OPERATIONS; assert len(OPERATIONS) == 120")
     print("Container smoke passed: non-root startup, health, packaged catalog and anonymous access denied.")
 finally:
     subprocess.run(["docker", "rm", "--force", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

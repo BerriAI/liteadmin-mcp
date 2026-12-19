@@ -1,5 +1,6 @@
 """Authenticated, non-retrying calls to a fixed LiteLLM management API."""
 import asyncio
+import base64
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import hashlib
@@ -15,6 +16,7 @@ from mcp import types
 
 from .catalog import BY_NAME, OPERATIONS, Operation
 from .config import Config
+from .skills import ARCHIVE_TOOLS, FORM_TOOLS, form_parts
 from .schema import SchemaError, discovery_schema, tool_schema
 from .results import (MAX_RESULT_BYTES, PAGE_BYTES, READ_SCHEMA, RESPONSE_SCHEMA,
                       ResultError, ResultStore, encode, page, select)
@@ -83,12 +85,28 @@ def valid_credential(value: str) -> str:
     return value
 
 
-def safe_result(value: Any, credential: str) -> Any:
+MCP_SECRET_FIELDS = {
+    "credentials", "auth_value", "headers", "static_headers", "env", "env_vars", "args", "command",
+    "auth_headers", "authorization_header", "aws_secret_access_key", "aws_session_token", "health_check_error",
+}
+
+
+def safe_result(value: Any, credential: str, *, mcp: bool = False, schema: bool = False) -> Any:
     """Keep new virtual keys usable, but never return provider/authentication secrets."""
     if isinstance(value, dict):
         result = {}
         for key, item in value.items():
-            if key.lower() == "litellm_params":
+            if schema and key in {"properties", "patternProperties", "$defs", "definitions"} and isinstance(item, dict):
+                # These keys name arguments. Their values are schemas, not server configuration.
+                result[key] = {name: safe_result(spec, credential, mcp=True, schema=True)
+                               for name, spec in item.items() if isinstance(spec, (dict, bool))}
+                continue
+            if mcp and key.lower() in MCP_SECRET_FIELDS:
+                item = "[redacted]"
+            elif (mcp and isinstance(item, str) and key.lower().endswith(("url", "uri", "endpoint", "issuer", "spec_path"))
+                  and any(c in item for c in "@?#")):
+                item = "[redacted]"
+            elif key.lower() == "litellm_params":
                 if isinstance(item, str):
                     try:
                         item = json.loads(item)
@@ -99,17 +117,18 @@ def safe_result(value: Any, credential: str) -> Any:
                                  "client_secret", "authorization", "authentication_token", "credential_values"}:
                 if not (key.lower() in {"api_key", "token"} and isinstance(item, str) and re.fullmatch(r"[a-f0-9]{64}", item)):
                     item = "[redacted]"
-            result[key] = safe_result(item, credential)
+            nested_schema = mcp and key in {"inputSchema", "outputSchema", "input_schema", "output_schema"}
+            result[key] = safe_result(item, credential, mcp=mcp, schema=schema or nested_schema)
         return result
     if isinstance(value, list):
-        return [safe_result(item, credential) for item in value]
+        return [safe_result(item, credential, mcp=mcp, schema=schema) for item in value]
     if isinstance(value, str):
         try:
             decoded = json.loads(value)
         except ValueError:
             decoded = None
         if isinstance(decoded, (dict, list)):
-            return json.dumps(safe_result(decoded, credential))
+            return json.dumps(safe_result(decoded, credential, mcp=mcp))
         return value.replace(credential, "[credential redacted]")
     return value
 
@@ -138,7 +157,7 @@ class Gateway:
             self.client = None
 
     async def _request(self, method: str, path: str, credential: str, *,
-                       read_only: bool | None = None, max_bytes: int = 2_000_000, **kwargs) -> Any:
+                       tool: str | None = None, read_only: bool | None = None, max_bytes: int = 2_000_000, **kwargs) -> Any:
         assert self.client is not None
         write = method != "GET" if read_only is None else not read_only
         uncertain = " Check gateway state before retrying this change." if write else ""
@@ -151,6 +170,9 @@ class Gateway:
                     raise _ProfileRouteDenied("Gateway denied access to the caller profile.", 403)
                 if not 200 <= result.status_code < 300:
                     raise AdminError(f"Gateway returned HTTP {result.status_code}." + uncertain, result.status_code)
+                if result.status_code == 204 and tool == "delete_skill":
+                    return {"status": 204}
+                media = result.headers.get("content-type", "").split(";")[0].strip().lower()
                 chunks, size = [], 0
                 async for chunk in result.aiter_bytes():
                     size += len(chunk)
@@ -160,7 +182,16 @@ class Gateway:
         except httpx2.RequestError:
             raise AdminError("Gateway request could not be completed." + uncertain, 504) from None
         try:
-            return json.loads(b"".join(chunks))
+            raw = b"".join(chunks)
+            if not raw and result.status_code == 202 and tool in {"delete_mcp_server", "delete_mcp_toolset"}:
+                return {"status": 202}
+            if tool in ARCHIVE_TOOLS and media == "application/zip":
+                return raw
+            if tool == "get_skill_content" and media == "text/markdown":
+                return {"content": raw.decode("utf-8")}
+            if tool == "export_skill_downloads" and media == "text/csv":
+                return {"csv": raw.decode("utf-8")}
+            return json.loads(raw)
         except ValueError:
             raise AdminError("Gateway returned an invalid JSON response." + uncertain, 502) from None
 
@@ -260,7 +291,7 @@ class Gateway:
                 if operation.get("operationId") != item.operation_id:
                     raise AdminError(f"Gateway operation changed for {item.name}; update the connector before using it.", 503)
                 try:
-                    schema = tool_schema(spec, path, operation)
+                    schema = tool_schema(spec, path, operation, skill_form=item.name in FORM_TOOLS)
                     schema["properties"]["response"] = RESPONSE_SCHEMA
                     jsonschema.Draft202012Validator.check_schema(schema)
                 except (SchemaError, jsonschema.SchemaError, TypeError, KeyError):
@@ -352,6 +383,9 @@ class Gateway:
             if value in {"", ".", ".."} or any(c in value for c in ("/", "\\", "%", "\r", "\n", "\x00")):
                 raise AdminError("Invalid resource identifier.")
             path = path.replace("{" + field + "}", quote(value, safe=""))
+        # Static routes such as /server/submissions must use their own tool grant.
+        if path != item.path and any(o.method == item.method and o.path == path for o in OPERATIONS):
+            raise AdminError("Invalid resource identifier.")
         query = []
         for field, value in arguments.get("query", {}).items():
             if value is None:
@@ -360,7 +394,12 @@ class Gateway:
                 query.append((field, json.dumps(part) if isinstance(part, (dict, bool)) else str(part)))
         body, headers = {}, {}
         if "body" in arguments:
-            if arguments["body"] is None:
+            if name in FORM_TOOLS:
+                try:
+                    body = {"files": form_parts(arguments["body"])}
+                except ValueError:
+                    raise AdminError("Supply valid SKILL.md text or a base64 ZIP up to 10 MiB.") from None
+            elif arguments["body"] is None:
                 # httpx's json=None means "no body", not the JSON value null.
                 body = {"content": b"null"}
                 headers["Content-Type"] = "application/json"
@@ -370,7 +409,11 @@ class Gateway:
         if authorization.changed_by is not None:
             headers["litellm-changed-by"] = authorization.changed_by
         result = await self._request(item.method, path, credential, params=query, **body,
-            read_only=item.read_only, max_bytes=MAX_RESULT_BYTES,
+            tool=name, read_only=item.read_only, max_bytes=MAX_RESULT_BYTES,
             headers=headers)
         authorization = await self._verify(credential, principal, tool=name, path=path)
-        return self._view(name, safe_result(result, credential), credential, principal, view if authorization.allow_snapshots else "full", path=path)
+        if isinstance(result, bytes):
+            # Treat archives as opaque. Never run text substitutions on base64 data.
+            return {"zip_base64": base64.b64encode(result).decode("ascii")}
+        sanitized = safe_result(result, credential, mcp=item.path.startswith("/v1/mcp/"))
+        return self._view(name, sanitized, credential, principal, view if authorization.allow_snapshots else "full", path=path)

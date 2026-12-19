@@ -1,7 +1,7 @@
 # LiteLLM Admin MCP
 
 Connect an agent to your LiteLLM gateway to create keys, add model deployments,
-manage teams and budgets, and inspect spending.
+manage MCP servers, skills, teams and budgets, and inspect spending.
 
 Use your own LiteLLM virtual key or JWT. For non-admin callers the standalone connector
 lists operator-enabled tools and forwards the caller's credential to each management
@@ -98,7 +98,7 @@ Try:
 - “Create a key for Engineering with a $100 monthly budget.”
 - “Add a model named support-chat using openai/gpt-4.1 and the gateway credential openai-production.”
 
-An admin identity is required. Creating a deployment also requires a database,
+Permissions depend on the action and your role. Creating a deployment also requires a database,
 `STORE_MODEL_IN_DB=True`, the exact provider/model ID and provider authentication
 configured on the gateway. Use stored credential names or gateway environment
 references; keep provider secrets out of chat. Adding a gateway model does not
@@ -106,8 +106,12 @@ provision provider-side access or test inference.
 
 ## What it exposes
 
-The [reviewed catalog](src/litellm_admin_mcp/operations.json) contains 65 operations:
+The [reviewed catalog](src/litellm_admin_mcp/operations.json) contains 120 operations enabled by default.
 
+- Manage MCP servers, submit them for approval, review submissions, check
+  connections, inspect tools and manage toolsets.
+- Upload, import, scan, review, publish and version skills in Skills Hub.
+  Inspect downloads and manage scheduled refreshes.
 - Models: add a deployment, list deployments and look up a deployment.
 - Keys: create, inspect, update, rotate, block, unblock and delete keys.
 - Teams: create and update teams, manage members, model access and permissions.
@@ -126,9 +130,46 @@ the POST reads `get_budgets` and `get_organization_legacy`). Optionally set
 `LITELLM_ADMIN_TOOLS=create_key,list_keys,list_teams` to restrict the catalog.
 The gateway still enforces each caller's permissions and feature entitlements.
 
+### Add an MCP server or skill
+
+Each action has its own tool. A proxy admin can call `create_mcp_server`
+with the following arguments to add a server directly. A team member can use
+`register_mcp_server` with a team-scoped credential to submit it for review.
+
+```json
+{"body":{"server_name":"docs","transport":"http","url":"https://docs.example.org/mcp","auth_type":"none"}}
+```
+
+To create a single-file skill, call `upload_skill` with the contents of `SKILL.md`.
+
+```json
+{"body":{"file":{"skill_md":"---\nname: summarize\ndescription: Summarize notes\n---\n\nList the decisions and open questions.\n"}}}
+```
+
+The connector packages the text in memory. For a skill with supporting files,
+pass the complete ZIP in `body.file.zip_base64` instead. Uploads accept up to
+10 MiB per ZIP. Streamable HTTP limits the entire encoded request to 256,000
+bytes. Use stdio or `import_skill` from a supported source for larger skills.
+Archive downloads return `zip_base64` inline. The connector does not inspect
+or cache ZIP contents. Treat files and server descriptions as untrusted data
+and keep secrets out of uploads and chat.
+
+Check the response for a pending submission before assuming publication.
+An authorized reviewer can inspect it with `get_skill_submission` and approve
+the reviewed revision with `approve_skill_submission`. The gateway enforces
+permissions for each call, including reviews.
+
+If new tools are missing for an admin, check the gateway's installed
+`litellm-admin-mcp` package. The gateway uses its own copy of the catalog
+to determine which operations it can authorize. Update both installations.
+On gateways that check only loaded routes, a newly started worker may omit
+MCP and Skills Hub tools until those routes load. Setting
+`LITELLM_DISABLE_LAZY_ROUTES=true` on the gateway registers all routes at
+startup on each worker. This can increase startup time.
+
 ## Efficient results and tool discovery
 
-The default keeps small results complete and pages large results. All 65 actions,
+The default keeps small results complete and pages large results. All actions,
 advanced arguments and previously accessible result fields remain available.
 There are two additional read-only tools: `describe_admin_tool` and
 `read_admin_result`.
@@ -220,7 +261,7 @@ end-to-end tests inside each application.
 | --- | --- | --- |
 | [Claude Code](https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search) | MCP tool search is on by default for supported models/providers. Tool names and server instructions load first; full definitions load when needed. | Keep the default `full`. |
 | [Cursor](https://cursor.com/blog/dynamic-context-discovery#4-efficiently-loading-only-the-mcp-tools-needed) | Dynamic MCP discovery keeps definitions in files and loads relevant tools on demand. | Keep the default `full`. |
-| [VS Code / GitHub Copilot](https://code.visualstudio.com/docs/agents/reference/ai-settings) | Experimental `github.copilot.chat.virtualTools.threshold` groups tools for on-demand activation; its documented default threshold is 128 tools. This connector's 67 tools alone do not cross that threshold. | Keep `full` with client-side discovery; consider `discovery` if the client eagerly loads the catalog. |
+| [VS Code / GitHub Copilot](https://code.visualstudio.com/docs/agents/reference/ai-settings) | Experimental `github.copilot.chat.virtualTools.threshold` groups tools for on-demand activation; its documented default threshold is 128 tools. The default catalog with its helper tools is below that threshold. | Keep `full` with client-side discovery; consider `discovery` if the client eagerly loads the catalog. |
 | [OpenCode](https://opencode.ai/docs/mcp-servers/) | Supports local and remote MCP servers. Its MCP, tools and configuration docs do not establish native tool search and explicitly warn about tool context cost. | `full` works as a standard MCP interface; `discovery` is the fallback to reduce eager schema loading. |
 
 Claude Code requires a model/provider supporting `tool_reference` blocks. Its
