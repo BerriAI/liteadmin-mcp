@@ -32,7 +32,7 @@ SPEC = {
         ]}},
         "/key/{key}/reset_spend": {"post": {"operationId": "reset_key_spend_fn_key__key__reset_spend_post",
             "parameters": [{"in": "path", "name": "key", "required": True, "schema": {"type": "string"}}]}},
-        "/cache/flushall": {"post": {"operationId": "flush_everything"}},
+        "/unreviewed": {"post": {"operationId": "flush_everything"}},
     },
     "components": {"schemas": {
         "Key": {"type": "object", "properties": {"key_alias": {"type": "string"}, "max_budget": {"type": "number"}},

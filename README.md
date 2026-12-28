@@ -106,18 +106,35 @@ provision provider-side access or test inference.
 
 ## What it exposes
 
-The [reviewed catalog](src/litellm_admin_mcp/operations.json) contains 120 operations enabled by default.
+The [reviewed catalog](src/litellm_admin_mcp/operations.json) contains 648 named operations. Discovery intersects this list with the gateway's OpenAPI document, caller permissions and local policy. The gateway must also use the updated connector for its permission catalog. A client upgrade alone does not grant access.
 
+- Routing: `get_router_settings`, `get_router_fields`, `update_router_settings`, `create_fallback`, `get_fallback` and `delete_fallback`.
+- Manage users, organizations, customers, projects, access groups, SCIM, roles, apps and budget groups.
+- Inspect gateway health, audit logs and usage. Manage settings, alerts, policies, guardrails, agents, prompts, plugins and tools.
 - Manage MCP servers, submit them for approval, review submissions, check
   connections, inspect tools and manage toolsets.
 - Upload, import, scan, review, publish and version skills in Skills Hub.
   Inspect downloads and manage scheduled refreshes.
-- Models: add a deployment, list deployments and look up a deployment.
+- Models: list, inspect, add, update, block, unblock and delete deployments.
 - Keys: create, inspect, update, rotate, block, unblock and delete keys.
 - Teams: create and update teams, manage members, model access and permissions.
 - Budgets: create, inspect, update and delete budgets.
 - Reporting: inspect users, organizations, spending, activity and request logs.
 - Team configuration: inspect and manage callbacks and logging settings.
+
+For example, call `create_fallback` with `{"body":{"model":"primary","fallback_models":["backup"],"fallback_type":"general"}}`.
+This replaces the ordered chain for one model and type. Verify with `get_fallback` using
+`{"path":{"model":"primary"},"query":{"fallback_type":"general"}}`. Use the same arguments for
+`delete_fallback`. The other types are `context_window` and `content_policy`.
+Provider-qualified names in read/delete paths require gateway support for slash-separated names.
+`update_router_settings` requires a gateway advertising `PATCH /router/settings`; it does not
+call the hidden general config endpoint. Check the source of each field before editing:
+file-owned settings must be changed in the deployment configuration.
+
+UI image uploads accept `body.image_base64` and `body.extension`; prompt conversion accepts
+`body.prompt_text` (1 MiB maximum). Plugin uploads use the skill ZIP format below.
+The catalog does not include inference, generic passthrough or arbitrary code execution,
+sign-in flows, private credential entry, process drain, or streaming-only routes.
 
 The connector discovers request schemas from your gateway's `/openapi.json`.
 Only reviewed routes available on that gateway are exposed. A changed operation

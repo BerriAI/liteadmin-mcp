@@ -840,5 +840,3706 @@
     "operation_id": "cancel_refresh_schedule_skill_hub_refresh_schedule_delete",
     "summary": "Remove the skill refresh schedule",
     "name": "delete_skill_refresh_schedule"
+  },
+  {
+    "method": "GET",
+    "path": "/health/liveness",
+    "operation_id": "health_liveliness_health_liveness_get",
+    "summary": "Health Liveliness",
+    "name": "get_health_liveness"
+  },
+  {
+    "method": "GET",
+    "path": "/health/liveliness",
+    "operation_id": "health_liveliness_health_liveliness_get",
+    "summary": "Health Liveliness",
+    "name": "get_health_liveliness"
+  },
+  {
+    "method": "GET",
+    "path": "/model/info",
+    "operation_id": "model_info_v1_model_info_get",
+    "summary": "Model Info V1",
+    "name": "get_model_legacy"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/model/deprecations",
+    "operation_id": "model_deprecations_v1_model_deprecations_get",
+    "summary": "Model Deprecations",
+    "name": "list_model_deprecations_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/model/deprecations",
+    "operation_id": "model_deprecations_model_deprecations_get",
+    "summary": "Model Deprecations",
+    "name": "model_deprecations"
+  },
+  {
+    "method": "GET",
+    "path": "/model_group/info",
+    "operation_id": "model_group_info_model_group_info_get",
+    "summary": "Model Group Info",
+    "name": "model_group_info"
+  },
+  {
+    "method": "GET",
+    "path": "/adaptive_router/state",
+    "operation_id": "get_adaptive_router_state_adaptive_router_state_get",
+    "summary": "Get Adaptive Router State",
+    "name": "get_adaptive_router_state"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces",
+    "operation_id": "list_agent_traces_v1_traces_get",
+    "summary": "List Agent Traces",
+    "name": "list_agent_traces"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces/agents",
+    "operation_id": "list_trace_agents_v1_traces_agents_get",
+    "summary": "List Trace Agents",
+    "name": "list_trace_agents"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/traces/query",
+    "operation_id": "query_agent_traces_v1_traces_query_post",
+    "summary": "Query Agent Traces",
+    "name": "query_agent_traces"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces/query/help",
+    "operation_id": "help_agent_trace_queries_v1_traces_query_help_get",
+    "summary": "Help Agent Trace Queries",
+    "name": "help_agent_trace_queries"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces/{trace_id}",
+    "operation_id": "get_agent_trace_v1_traces__trace_id__get",
+    "summary": "Get Agent Trace",
+    "name": "get_agent_trace"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces/{trace_id}/conversation",
+    "operation_id": "get_agent_trace_conversation_v1_traces__trace_id__conversation_get",
+    "summary": "Get Agent Trace Conversation",
+    "name": "get_agent_trace_conversation"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces/{trace_id}/spans/{span_id}",
+    "operation_id": "get_agent_trace_span_v1_traces__trace_id__spans__span_id__get",
+    "summary": "Get Agent Trace Span",
+    "name": "get_agent_trace_span"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/traces/{trace_id}/spans/{span_id}/error",
+    "operation_id": "get_agent_trace_span_error_v1_traces__trace_id__spans__span_id__error_get",
+    "summary": "Get Agent Trace Span Error",
+    "name": "get_agent_trace_span_error"
+  },
+  {
+    "method": "POST",
+    "path": "/credentials/nvidia_nim/models",
+    "operation_id": "discover_nim_models_credentials_nvidia_nim_models_post",
+    "summary": "Discover Nim Models",
+    "name": "discover_nim_models"
+  },
+  {
+    "method": "GET",
+    "path": "/credentials",
+    "operation_id": "get_credentials_credentials_get",
+    "summary": "Get Credentials",
+    "name": "get_credentials"
+  },
+  {
+    "method": "POST",
+    "path": "/credentials",
+    "operation_id": "create_credential_credentials_post",
+    "summary": "Create Credential",
+    "name": "create_credential"
+  },
+  {
+    "method": "GET",
+    "path": "/credentials/by_name/{credential_name}",
+    "operation_id": "get_credential_by_name_credentials_by_name__credential_name__get",
+    "summary": "Get Credential By Name",
+    "name": "get_credential_by_name"
+  },
+  {
+    "method": "GET",
+    "path": "/credentials/{credential_name}/jwks",
+    "operation_id": "get_credential_internal_issuer_jwks_credentials__credential_name__jwks_get",
+    "summary": "Get Credential Internal Issuer Jwks",
+    "name": "get_credential_internal_issuer_jwks"
+  },
+  {
+    "method": "GET",
+    "path": "/credentials/by_model/{model_id}",
+    "operation_id": "get_credential_by_model_credentials_by_model__model_id__get",
+    "summary": "Get Credential By Model",
+    "name": "get_credential_by_model"
+  },
+  {
+    "method": "GET",
+    "path": "/credentials/user_connections",
+    "operation_id": "list_user_connections_credentials_user_connections_get",
+    "summary": "List User Connections",
+    "name": "list_user_connections"
+  },
+  {
+    "method": "DELETE",
+    "path": "/credentials/{credential_name}/user_connection",
+    "operation_id": "delete_user_connection_credentials__credential_name__user_connection_delete",
+    "summary": "Delete User Connection",
+    "name": "delete_user_connection"
+  },
+  {
+    "method": "DELETE",
+    "path": "/credentials/{credential_name}",
+    "operation_id": "delete_credential_credentials__credential_name__delete",
+    "summary": "Delete Credential",
+    "name": "delete_credential"
+  },
+  {
+    "method": "PATCH",
+    "path": "/credentials/{credential_name}",
+    "operation_id": "update_credential_credentials__credential_name__patch",
+    "summary": "Update Credential",
+    "name": "update_credential"
+  },
+  {
+    "method": "GET",
+    "path": "/config/pass_through_endpoint/team/{team_id}",
+    "operation_id": "get_pass_through_endpoints_config_pass_through_endpoint_team__team_id__get",
+    "summary": "Get Pass Through Endpoints",
+    "name": "get_team_pass_through_endpoints"
+  },
+  {
+    "method": "GET",
+    "path": "/config/pass_through_endpoint",
+    "operation_id": "get_pass_through_endpoints_config_pass_through_endpoint_get",
+    "summary": "Get Pass Through Endpoints",
+    "name": "get_pass_through_endpoints"
+  },
+  {
+    "method": "POST",
+    "path": "/config/pass_through_endpoint",
+    "operation_id": "create_pass_through_endpoints_config_pass_through_endpoint_post",
+    "summary": "Create Pass Through Endpoints",
+    "name": "create_pass_through_endpoints"
+  },
+  {
+    "method": "DELETE",
+    "path": "/config/pass_through_endpoint",
+    "operation_id": "delete_pass_through_endpoints_config_pass_through_endpoint_delete",
+    "summary": "Delete Pass Through Endpoints",
+    "name": "delete_pass_through_endpoints"
+  },
+  {
+    "method": "POST",
+    "path": "/config/pass_through_endpoint/{endpoint_id}",
+    "operation_id": "update_pass_through_endpoints_config_pass_through_endpoint__endpoint_id__post",
+    "summary": "Update Pass Through Endpoints",
+    "name": "update_pass_through_endpoints"
+  },
+  {
+    "method": "GET",
+    "path": "/health/services",
+    "operation_id": "health_services_endpoint_health_services_get",
+    "summary": "Health Services Endpoint",
+    "name": "health_services",
+    "read_only_override": false
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "operation_id": "health_endpoint_health_get",
+    "summary": "Health Endpoint",
+    "name": "health",
+    "read_only_override": false
+  },
+  {
+    "method": "GET",
+    "path": "/health/history",
+    "operation_id": "health_check_history_endpoint_health_history_get",
+    "summary": "Health Check History Endpoint",
+    "name": "health_check_history"
+  },
+  {
+    "method": "GET",
+    "path": "/health/latest",
+    "operation_id": "latest_health_checks_endpoint_health_latest_get",
+    "summary": "Latest Health Checks Endpoint",
+    "name": "latest_health_checks"
+  },
+  {
+    "method": "GET",
+    "path": "/health/shared-status",
+    "operation_id": "shared_health_check_status_endpoint_health_shared_status_get",
+    "summary": "Shared Health Check Status Endpoint",
+    "name": "shared_health_check_status"
+  },
+  {
+    "method": "GET",
+    "path": "/health/license",
+    "operation_id": "health_license_endpoint_health_license_get",
+    "summary": "Health License Endpoint",
+    "name": "health_license"
+  },
+  {
+    "method": "GET",
+    "path": "/active/callbacks",
+    "operation_id": "active_callbacks_active_callbacks_get",
+    "summary": "Active Callbacks",
+    "name": "active_callbacks"
+  },
+  {
+    "method": "GET",
+    "path": "/settings",
+    "operation_id": "active_callbacks_settings_get",
+    "summary": "Active Callbacks",
+    "name": "get_gateway_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/health/readiness",
+    "operation_id": "health_readiness_health_readiness_get",
+    "summary": "Health Readiness",
+    "name": "health_readiness",
+    "read_only_override": false
+  },
+  {
+    "method": "GET",
+    "path": "/health/readiness/details",
+    "operation_id": "health_readiness_details_health_readiness_details_get",
+    "summary": "Health Readiness Details",
+    "name": "health_readiness_details",
+    "read_only_override": false
+  },
+  {
+    "method": "GET",
+    "path": "/health/backlog",
+    "operation_id": "health_backlog_health_backlog_get",
+    "summary": "Health Backlog",
+    "name": "health_backlog"
+  },
+  {
+    "method": "POST",
+    "path": "/health/test_connection",
+    "operation_id": "test_model_connection_health_test_connection_post",
+    "summary": "Test Model Connection",
+    "name": "test_model_connection"
+  },
+  {
+    "method": "GET",
+    "path": "/health/deployment_warnings",
+    "operation_id": "get_deployment_warnings_health_deployment_warnings_get",
+    "summary": "Get Deployment Warnings",
+    "name": "get_deployment_warnings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/health/deployment_warnings/{warning_id}",
+    "operation_id": "update_deployment_warning_ignore_health_deployment_warnings__warning_id__patch",
+    "summary": "Update Deployment Warning Ignore",
+    "name": "update_deployment_warning_ignore"
+  },
+  {
+    "method": "POST",
+    "path": "/team/key/bulk_generate",
+    "operation_id": "bulk_generate_team_keys_team_key_bulk_generate_post",
+    "summary": "Bulk Generate Team Keys",
+    "name": "bulk_generate_team_keys"
+  },
+  {
+    "method": "POST",
+    "path": "/credentials/migrate-encryption",
+    "operation_id": "migrate_encryption_endpoint_credentials_migrate_encryption_post",
+    "summary": "Migrate Encryption Endpoint",
+    "name": "migrate_encryption"
+  },
+  {
+    "method": "GET",
+    "path": "/credentials/migrate-encryption/check",
+    "operation_id": "check_encryption_endpoint_credentials_migrate_encryption_check_get",
+    "summary": "Check Encryption Endpoint",
+    "name": "check_encryption"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/change_requests",
+    "operation_id": "propose_agent_change_v1_change_requests_post",
+    "summary": "Propose Agent Change",
+    "name": "propose_agent_change"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/change_requests",
+    "operation_id": "list_agent_changes_v1_change_requests_get",
+    "summary": "List Agent Changes",
+    "name": "list_agent_changes"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/change_requests/agents",
+    "operation_id": "list_editable_agents_v1_change_requests_agents_get",
+    "summary": "List Editable Agents",
+    "name": "list_editable_agents"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/change_requests/{change_id}",
+    "operation_id": "get_agent_change_v1_change_requests__change_id__get",
+    "summary": "Get Agent Change",
+    "name": "get_agent_change"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/change_requests/{change_id}/withdraw",
+    "operation_id": "withdraw_agent_change_v1_change_requests__change_id__withdraw_post",
+    "summary": "Withdraw Agent Change",
+    "name": "withdraw_agent_change"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/change_requests/{change_id}/decide",
+    "operation_id": "decide_agent_change_v1_change_requests__change_id__decide_post",
+    "summary": "Decide Agent Change",
+    "name": "decide_agent_change"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/agents/{agent_id}/rollback",
+    "operation_id": "rollback_agent_v1_agents__agent_id__rollback_post",
+    "summary": "Rollback Agent",
+    "name": "rollback_agent"
+  },
+  {
+    "method": "POST",
+    "path": "/user/new",
+    "operation_id": "new_user_user_new_post",
+    "summary": "New User",
+    "name": "create_user"
+  },
+  {
+    "method": "GET",
+    "path": "/v2/user/info",
+    "operation_id": "user_info_v2_v2_user_info_get",
+    "summary": "User Info V2",
+    "name": "get_user_v2"
+  },
+  {
+    "method": "POST",
+    "path": "/user/update",
+    "operation_id": "user_update_user_update_post",
+    "summary": "User Update",
+    "name": "update_user"
+  },
+  {
+    "method": "POST",
+    "path": "/user/bulk_update",
+    "operation_id": "bulk_user_update_user_bulk_update_post",
+    "summary": "Bulk User Update",
+    "name": "bulk_user_update"
+  },
+  {
+    "method": "POST",
+    "path": "/user/delete",
+    "operation_id": "delete_user_user_delete_post",
+    "summary": "Delete User",
+    "name": "delete_users"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/aggregated",
+    "operation_id": "get_user_daily_activity_aggregated_user_daily_activity_aggregated_get",
+    "summary": "Get User Daily Activity Aggregated",
+    "name": "get_user_daily_activity_aggregated"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/aggregated/keys",
+    "operation_id": "get_user_daily_activity_aggregated_keys_user_daily_activity_aggregated_keys_get",
+    "summary": "Get User Daily Activity Aggregated Keys",
+    "name": "get_user_daily_activity_aggregated_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/aggregated/search",
+    "operation_id": "get_user_daily_activity_aggregated_search_user_daily_activity_aggregated_search_get",
+    "summary": "Get User Daily Activity Aggregated Search",
+    "name": "get_user_daily_activity_aggregated_search"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/aggregated/model_top_keys",
+    "operation_id": "get_user_daily_activity_model_top_keys_user_daily_activity_aggregated_model_top_keys_get",
+    "summary": "Get User Daily Activity Model Top Keys",
+    "name": "get_user_daily_activity_model_top_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/export",
+    "operation_id": "get_user_daily_activity_export_user_daily_activity_export_get",
+    "summary": "Get User Daily Activity Export",
+    "name": "get_user_daily_activity_export"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/aggregated/users",
+    "operation_id": "get_user_daily_activity_aggregated_users_user_daily_activity_aggregated_users_get",
+    "summary": "Get User Daily Activity Aggregated Users",
+    "name": "get_user_daily_activity_aggregated_users"
+  },
+  {
+    "method": "GET",
+    "path": "/user/daily/activity/aggregated/cache_leakage_keys",
+    "operation_id": "get_user_daily_activity_cache_leakage_keys_user_daily_activity_aggregated_cache_leakage_keys_get",
+    "summary": "Get User Daily Activity Cache Leakage Keys",
+    "name": "get_user_daily_activity_cache_leakage_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/team/daily/activity/aggregated/keys",
+    "operation_id": "get_team_daily_activity_aggregated_keys_team_daily_activity_aggregated_keys_get",
+    "summary": "Get Team Daily Activity Aggregated Keys",
+    "name": "get_team_daily_activity_aggregated_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/team/daily/activity/aggregated/search",
+    "operation_id": "get_team_daily_activity_aggregated_search_team_daily_activity_aggregated_search_get",
+    "summary": "Get Team Daily Activity Aggregated Search",
+    "name": "get_team_daily_activity_aggregated_search"
+  },
+  {
+    "method": "GET",
+    "path": "/team/daily/activity/aggregated/model_top_keys",
+    "operation_id": "get_team_daily_activity_model_top_keys_team_daily_activity_aggregated_model_top_keys_get",
+    "summary": "Get Team Daily Activity Model Top Keys",
+    "name": "get_team_daily_activity_model_top_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/team/daily/activity/export",
+    "operation_id": "get_team_daily_activity_export_team_daily_activity_export_get",
+    "summary": "Get Team Daily Activity Export",
+    "name": "get_team_daily_activity_export"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/daily/activity/aggregated",
+    "operation_id": "get_tag_daily_activity_aggregated_tag_daily_activity_aggregated_get",
+    "summary": "Get Tag Daily Activity Aggregated",
+    "name": "get_tag_daily_activity_aggregated"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/daily/activity/aggregated/keys",
+    "operation_id": "get_tag_daily_activity_aggregated_keys_tag_daily_activity_aggregated_keys_get",
+    "summary": "Get Tag Daily Activity Aggregated Keys",
+    "name": "get_tag_daily_activity_aggregated_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/daily/activity/aggregated/search",
+    "operation_id": "get_tag_daily_activity_aggregated_search_tag_daily_activity_aggregated_search_get",
+    "summary": "Get Tag Daily Activity Aggregated Search",
+    "name": "get_tag_daily_activity_aggregated_search"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/daily/activity/aggregated/model_top_keys",
+    "operation_id": "get_tag_daily_activity_model_top_keys_tag_daily_activity_aggregated_model_top_keys_get",
+    "summary": "Get Tag Daily Activity Model Top Keys",
+    "name": "get_tag_daily_activity_model_top_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/daily/activity/export",
+    "operation_id": "get_tag_daily_activity_export_tag_daily_activity_export_get",
+    "summary": "Get Tag Daily Activity Export",
+    "name": "get_tag_daily_activity_export"
+  },
+  {
+    "method": "GET",
+    "path": "/organization/daily/activity/aggregated",
+    "operation_id": "get_organization_daily_activity_aggregated_organization_daily_activity_aggregated_get",
+    "summary": "Get Organization Daily Activity Aggregated",
+    "name": "get_organization_daily_activity_aggregated"
+  },
+  {
+    "method": "GET",
+    "path": "/organization/daily/activity/aggregated/keys",
+    "operation_id": "get_organization_daily_activity_aggregated_keys_organization_daily_activity_aggregated_keys_get",
+    "summary": "Get Organization Daily Activity Aggregated Keys",
+    "name": "get_organization_daily_activity_aggregated_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/organization/daily/activity/aggregated/search",
+    "operation_id": "get_organization_daily_activity_aggregated_search_organization_daily_activity_aggregated_search_get",
+    "summary": "Get Organization Daily Activity Aggregated Search",
+    "name": "get_organization_daily_activity_aggregated_search"
+  },
+  {
+    "method": "GET",
+    "path": "/organization/daily/activity/aggregated/model_top_keys",
+    "operation_id": "get_organization_daily_activity_model_top_keys_organization_daily_activity_aggregated_model_top_keys_get",
+    "summary": "Get Organization Daily Activity Model Top Keys",
+    "name": "get_organization_daily_activity_model_top_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/organization/daily/activity/export",
+    "operation_id": "get_organization_daily_activity_export_organization_daily_activity_export_get",
+    "summary": "Get Organization Daily Activity Export",
+    "name": "get_organization_daily_activity_export"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/daily/activity/aggregated",
+    "operation_id": "get_customer_daily_activity_aggregated_customer_daily_activity_aggregated_get",
+    "summary": "Get Customer Daily Activity Aggregated",
+    "name": "get_customer_daily_activity_aggregated"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/daily/activity/aggregated/keys",
+    "operation_id": "get_customer_daily_activity_aggregated_keys_customer_daily_activity_aggregated_keys_get",
+    "summary": "Get Customer Daily Activity Aggregated Keys",
+    "name": "get_customer_daily_activity_aggregated_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/daily/activity/aggregated/search",
+    "operation_id": "get_customer_daily_activity_aggregated_search_customer_daily_activity_aggregated_search_get",
+    "summary": "Get Customer Daily Activity Aggregated Search",
+    "name": "get_customer_daily_activity_aggregated_search"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/daily/activity/aggregated/model_top_keys",
+    "operation_id": "get_customer_daily_activity_model_top_keys_customer_daily_activity_aggregated_model_top_keys_get",
+    "summary": "Get Customer Daily Activity Model Top Keys",
+    "name": "get_customer_daily_activity_model_top_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/daily/activity/export",
+    "operation_id": "get_customer_daily_activity_export_customer_daily_activity_export_get",
+    "summary": "Get Customer Daily Activity Export",
+    "name": "get_customer_daily_activity_export"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/daily/activity/aggregated",
+    "operation_id": "get_agent_daily_activity_aggregated_agent_daily_activity_aggregated_get",
+    "summary": "Get Agent Daily Activity Aggregated",
+    "name": "get_agent_daily_activity_aggregated"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/daily/activity/aggregated/keys",
+    "operation_id": "get_agent_daily_activity_aggregated_keys_agent_daily_activity_aggregated_keys_get",
+    "summary": "Get Agent Daily Activity Aggregated Keys",
+    "name": "get_agent_daily_activity_aggregated_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/daily/activity/aggregated/search",
+    "operation_id": "get_agent_daily_activity_aggregated_search_agent_daily_activity_aggregated_search_get",
+    "summary": "Get Agent Daily Activity Aggregated Search",
+    "name": "get_agent_daily_activity_aggregated_search"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/daily/activity/aggregated/model_top_keys",
+    "operation_id": "get_agent_daily_activity_model_top_keys_agent_daily_activity_aggregated_model_top_keys_get",
+    "summary": "Get Agent Daily Activity Model Top Keys",
+    "name": "get_agent_daily_activity_model_top_keys"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/daily/activity/export",
+    "operation_id": "get_agent_daily_activity_export_agent_daily_activity_export_get",
+    "summary": "Get Agent Daily Activity Export",
+    "name": "get_agent_daily_activity_export"
+  },
+  {
+    "method": "GET",
+    "path": "/v2/team/list",
+    "operation_id": "list_team_v2_v2_team_list_get",
+    "summary": "List Team V2",
+    "name": "list_teams_v2"
+  },
+  {
+    "method": "GET",
+    "path": "/sso/readiness",
+    "operation_id": "sso_readiness_sso_readiness_get",
+    "summary": "Sso Readiness",
+    "name": "sso_readiness"
+  },
+  {
+    "method": "POST",
+    "path": "/organization/new",
+    "operation_id": "new_organization_organization_new_post",
+    "summary": "New Organization",
+    "name": "create_organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/organization/update",
+    "operation_id": "update_organization_organization_update_patch",
+    "summary": "Update Organization",
+    "name": "update_organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v2/organization/{organization_id}",
+    "operation_id": "update_organization_v2_v2_organization__organization_id__patch",
+    "summary": "Update Organization V2",
+    "name": "get_organization_v2"
+  },
+  {
+    "method": "DELETE",
+    "path": "/organization/delete",
+    "operation_id": "delete_organization_organization_delete_delete",
+    "summary": "Delete Organization",
+    "name": "delete_organization"
+  },
+  {
+    "method": "POST",
+    "path": "/organization/member_add",
+    "operation_id": "organization_member_add_organization_member_add_post",
+    "summary": "Organization Member Add",
+    "name": "organization_member_add"
+  },
+  {
+    "method": "PATCH",
+    "path": "/organization/member_update",
+    "operation_id": "organization_member_update_organization_member_update_patch",
+    "summary": "Organization Member Update",
+    "name": "organization_member_update"
+  },
+  {
+    "method": "DELETE",
+    "path": "/organization/member_delete",
+    "operation_id": "organization_member_delete_organization_member_delete_delete",
+    "summary": "Organization Member Delete",
+    "name": "organization_member_delete"
+  },
+  {
+    "method": "POST",
+    "path": "/customer/block",
+    "operation_id": "block_user_customer_block_post",
+    "summary": "Block User",
+    "name": "block_customer"
+  },
+  {
+    "method": "POST",
+    "path": "/customer/unblock",
+    "operation_id": "unblock_user_customer_unblock_post",
+    "summary": "Unblock User",
+    "name": "unblock_customer"
+  },
+  {
+    "method": "POST",
+    "path": "/customer/new",
+    "operation_id": "new_end_user_customer_new_post",
+    "summary": "New End User",
+    "name": "create_customer"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/info",
+    "operation_id": "end_user_info_customer_info_get",
+    "summary": "End User Info",
+    "name": "get_customer"
+  },
+  {
+    "method": "POST",
+    "path": "/customer/update",
+    "operation_id": "update_end_user_customer_update_post",
+    "summary": "Update End User",
+    "name": "update_customer"
+  },
+  {
+    "method": "POST",
+    "path": "/customer/delete",
+    "operation_id": "delete_end_user_customer_delete_post",
+    "summary": "Delete End User",
+    "name": "delete_customer"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/list",
+    "operation_id": "list_end_user_customer_list_get",
+    "summary": "List End User",
+    "name": "list_customers"
+  },
+  {
+    "method": "GET",
+    "path": "/customer/daily/activity",
+    "operation_id": "get_customer_daily_activity_customer_daily_activity_get",
+    "summary": "Get Customer Daily Activity",
+    "name": "get_customer_daily_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps/definition",
+    "operation_id": "get_app_definition_management_v1_apps_definition_get",
+    "summary": "Get App Definition",
+    "name": "get_app_definition"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/apps/definition",
+    "operation_id": "put_app_definition_management_v1_apps_definition_put",
+    "summary": "Put App Definition",
+    "name": "put_app_definition"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps/resources",
+    "operation_id": "list_app_resources_management_v1_apps_resources_get",
+    "summary": "List App Resources",
+    "name": "list_app_resources"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps/resources/{resource_type}/{resource_id}/models",
+    "operation_id": "list_app_resource_models_management_v1_apps_resources__resource_type___resource_id__models_get",
+    "summary": "List App Resource Models",
+    "name": "list_app_resource_models"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/apps",
+    "operation_id": "create_app_management_v1_apps_post",
+    "summary": "Create App",
+    "name": "create_app"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps",
+    "operation_id": "list_apps_management_v1_apps_get",
+    "summary": "List Apps",
+    "name": "list_apps"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps/{app_id}",
+    "operation_id": "get_app_management_v1_apps__app_id__get",
+    "summary": "Get App",
+    "name": "get_app"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/apps/{app_id}",
+    "operation_id": "patch_app_management_v1_apps__app_id__patch",
+    "summary": "Patch App",
+    "name": "patch_app"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/apps/{app_id}/customer_organizations/{customer_org_id}",
+    "operation_id": "put_app_organization_management_v1_apps__app_id__customer_organizations__customer_org_id__put",
+    "summary": "Put App Organization",
+    "name": "put_app_organization"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps/{app_id}/customer_organizations/{customer_org_id}",
+    "operation_id": "get_app_organization_management_v1_apps__app_id__customer_organizations__customer_org_id__get",
+    "summary": "Get App Organization",
+    "name": "get_app_organization"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/apps/{app_id}/customer_members/{customer_member_id}",
+    "operation_id": "put_app_member_management_v1_apps__app_id__customer_members__customer_member_id__put",
+    "summary": "Put App Member",
+    "name": "put_app_member"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/apps/{app_id}/customer_members/{customer_member_id}",
+    "operation_id": "get_app_member_management_v1_apps__app_id__customer_members__customer_member_id__get",
+    "summary": "Get App Member",
+    "name": "get_app_member"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/app_groups",
+    "operation_id": "create_app_group_management_v1_app_groups_post",
+    "summary": "Create App Group",
+    "name": "create_app_group"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_groups",
+    "operation_id": "list_app_groups_management_v1_app_groups_get",
+    "summary": "List App Groups",
+    "name": "list_app_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_groups/{app_group_id}",
+    "operation_id": "get_app_group_management_v1_app_groups__app_group_id__get",
+    "summary": "Get App Group",
+    "name": "get_app_group"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/app_groups/{app_group_id}",
+    "operation_id": "patch_app_group_management_v1_app_groups__app_group_id__patch",
+    "summary": "Patch App Group",
+    "name": "patch_app_group"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_groups/{app_group_id}/customer_organizations",
+    "operation_id": "list_app_group_organizations_management_v1_app_groups__app_group_id__customer_organizations_get",
+    "summary": "List App Group Organizations",
+    "name": "list_app_group_organizations"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/app_groups/{app_group_id}/customer_organizations/{customer_org_id}",
+    "operation_id": "put_app_group_organization_management_v1_app_groups__app_group_id__customer_organizations__customer_org_id__put",
+    "summary": "Put App Group Organization",
+    "name": "put_app_group_organization"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/budgets",
+    "operation_id": "list_budgets_management_v1_budgets_get",
+    "summary": "List Budgets",
+    "name": "list_management_budgets"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_organization_budget_groups",
+    "operation_id": "get_customer_organization_budget_groups_management_v1_customer_organization_budget_groups_get",
+    "summary": "Get Customer Organization Budget Groups",
+    "name": "get_customer_organization_budget_groups"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/customer_organization_budget_groups",
+    "operation_id": "configure_customer_organization_budget_groups_management_v1_customer_organization_budget_groups_patch",
+    "summary": "Configure Customer Organization Budget Groups",
+    "name": "configure_customer_organization_budget_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_customer_organization_budget_groups",
+    "operation_id": "get_app_customer_organization_budget_groups_management_v1_app_customer_organization_budget_groups_get",
+    "summary": "Get App Customer Organization Budget Groups",
+    "name": "get_app_customer_organization_budget_groups"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/app_customer_organization_budget_groups",
+    "operation_id": "configure_app_customer_organization_budget_groups_management_v1_app_customer_organization_budget_groups_patch",
+    "summary": "Configure App Customer Organization Budget Groups",
+    "name": "configure_app_customer_organization_budget_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_budget_groups",
+    "operation_id": "get_app_budget_groups_management_v1_app_budget_groups_get",
+    "summary": "Get App Budget Groups",
+    "name": "get_app_budget_groups"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/app_budget_groups",
+    "operation_id": "configure_app_budget_groups_management_v1_app_budget_groups_patch",
+    "summary": "Configure App Budget Groups",
+    "name": "configure_app_budget_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_group_budget_groups",
+    "operation_id": "get_app_group_budget_groups_management_v1_app_group_budget_groups_get",
+    "summary": "Get App Group Budget Groups",
+    "name": "get_app_group_budget_groups"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/app_group_budget_groups",
+    "operation_id": "configure_app_group_budget_groups_management_v1_app_group_budget_groups_patch",
+    "summary": "Configure App Group Budget Groups",
+    "name": "configure_app_group_budget_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/app_customer_member_budget_groups",
+    "operation_id": "get_app_customer_member_budget_groups_management_v1_app_customer_member_budget_groups_get",
+    "summary": "Get App Customer Member Budget Groups",
+    "name": "get_app_customer_member_budget_groups"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/app_customer_member_budget_groups",
+    "operation_id": "configure_app_customer_member_budget_groups_management_v1_app_customer_member_budget_groups_patch",
+    "summary": "Configure App Customer Member Budget Groups",
+    "name": "configure_app_customer_member_budget_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_portal/limits",
+    "operation_id": "get_customer_portal_limits_management_v1_customer_portal_limits_get",
+    "summary": "Get Customer Management Limits",
+    "name": "get_customer_management_limits"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_organizations",
+    "operation_id": "create_customer_organization_management_v1_customer_organizations_post",
+    "summary": "Create Customer Organization",
+    "name": "create_customer_organization"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_organizations",
+    "operation_id": "list_customer_organizations_management_v1_customer_organizations_get",
+    "summary": "List Customer Organizations",
+    "name": "list_customer_organizations"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_organizations/upsert",
+    "operation_id": "upsert_customer_organization_management_v1_customer_organizations_upsert_post",
+    "summary": "Upsert Customer Organization",
+    "name": "upsert_customer_organization"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_organizations/{customer_org_id}",
+    "operation_id": "get_customer_organization_management_v1_customer_organizations__customer_org_id__get",
+    "summary": "Get Customer Organization",
+    "name": "get_customer_organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/customer_organizations/{customer_org_id}",
+    "operation_id": "update_customer_organization_management_v1_customer_organizations__customer_org_id__patch",
+    "summary": "Update Customer Organization",
+    "name": "update_customer_organization"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/customer_organizations/{customer_org_id}",
+    "operation_id": "delete_customer_organization_management_v1_customer_organizations__customer_org_id__delete",
+    "summary": "Delete Customer Organization",
+    "name": "delete_customer_organization"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_teams",
+    "operation_id": "create_customer_team_management_v1_customer_teams_post",
+    "summary": "Create Customer Team",
+    "name": "create_customer_team"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_teams",
+    "operation_id": "list_customer_teams_management_v1_customer_teams_get",
+    "summary": "List Customer Teams",
+    "name": "list_customer_teams"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_teams/{customer_team_id}",
+    "operation_id": "get_customer_team_management_v1_customer_teams__customer_team_id__get",
+    "summary": "Get Customer Team",
+    "name": "get_customer_team"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/customer_teams/{customer_team_id}",
+    "operation_id": "update_customer_team_management_v1_customer_teams__customer_team_id__patch",
+    "summary": "Update Customer Team",
+    "name": "update_customer_team"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/customer_teams/{customer_team_id}",
+    "operation_id": "delete_customer_team_management_v1_customer_teams__customer_team_id__delete",
+    "summary": "Delete Customer Team",
+    "name": "delete_customer_team"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_members",
+    "operation_id": "create_customer_member_management_v1_customer_members_post",
+    "summary": "Create Customer Member",
+    "name": "create_customer_member"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_members",
+    "operation_id": "list_customer_members_management_v1_customer_members_get",
+    "summary": "List Customer Members",
+    "name": "list_customer_members"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_members/upsert",
+    "operation_id": "upsert_customer_member_management_v1_customer_members_upsert_post",
+    "summary": "Upsert Customer Member",
+    "name": "upsert_customer_member"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_members/{customer_member_id}",
+    "operation_id": "get_customer_member_management_v1_customer_members__customer_member_id__get",
+    "summary": "Get Customer Member",
+    "name": "get_customer_member"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/customer_members/{customer_member_id}",
+    "operation_id": "update_customer_member_management_v1_customer_members__customer_member_id__patch",
+    "summary": "Update Customer Member",
+    "name": "update_customer_member"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/customer_members/{customer_member_id}",
+    "operation_id": "delete_customer_member_management_v1_customer_members__customer_member_id__delete",
+    "summary": "Delete Customer Member",
+    "name": "delete_customer_member"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_organizations/{customer_org_id}/default_budgets",
+    "operation_id": "add_customer_budget_template_management_v1_customer_organizations__customer_org_id__default_budgets_post",
+    "summary": "Add Customer Budget Template",
+    "name": "add_customer_budget_template"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/customer_organizations/{customer_org_id}/default_budgets",
+    "operation_id": "configure_customer_budget_groups_management_v1_customer_organizations__customer_org_id__default_budgets_patch",
+    "summary": "Configure Customer Budget Groups",
+    "name": "configure_customer_budget_groups"
+  },
+  {
+    "method": "PATCH",
+    "path": "/management/v1/customer_organizations/{customer_org_id}/default_budgets/{budget_id}",
+    "operation_id": "update_customer_budget_template_management_v1_customer_organizations__customer_org_id__default_budgets__budget_id__patch",
+    "summary": "Update Customer Budget Template",
+    "name": "update_customer_budget_template"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/customer_organizations/{customer_org_id}/default_budgets/{budget_id}",
+    "operation_id": "delete_customer_budget_template_management_v1_customer_organizations__customer_org_id__default_budgets__budget_id__delete",
+    "summary": "Delete Customer Budget Template",
+    "name": "delete_customer_budget_template"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/customer_budget_increase_requests",
+    "operation_id": "request_budget_increase_management_v1_customer_budget_increase_requests_post",
+    "summary": "Request Budget Increase",
+    "name": "request_budget_increase"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_budget_increase_requests",
+    "operation_id": "list_budget_increase_requests_management_v1_customer_budget_increase_requests_get",
+    "summary": "List Budget Increase Requests",
+    "name": "list_budget_increase_requests"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_budget_increase_requests/{request_id}",
+    "operation_id": "get_budget_increase_request_management_v1_customer_budget_increase_requests__request_id__get",
+    "summary": "Get Budget Increase Request",
+    "name": "get_budget_increase_request"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/customer_budget_increase_requests/{request_id}/approve",
+    "operation_id": "approve_budget_increase_request_management_v1_customer_budget_increase_requests__request_id__approve_put",
+    "summary": "Approve Budget Increase Request",
+    "name": "approve_budget_increase_request"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/customer_budget_increase_requests/{request_id}/reject",
+    "operation_id": "reject_budget_increase_request_management_v1_customer_budget_increase_requests__request_id__reject_put",
+    "summary": "Reject Budget Increase Request",
+    "name": "reject_budget_increase_request"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_organizations/daily/activity/aggregated",
+    "operation_id": "customer_organization_daily_activity_aggregated_management_v1_customer_organizations_daily_activity_aggregated_get",
+    "summary": "Customer Organization Daily Activity Aggregated",
+    "name": "customer_organization_daily_activity_aggregated"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_organizations/daily/activity",
+    "operation_id": "customer_organization_daily_activity_management_v1_customer_organizations_daily_activity_get",
+    "summary": "Customer Organization Daily Activity",
+    "name": "customer_organization_daily_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_teams/daily/activity",
+    "operation_id": "customer_team_daily_activity_management_v1_customer_teams_daily_activity_get",
+    "summary": "Customer Team Daily Activity",
+    "name": "customer_team_daily_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/customer_members/daily/activity",
+    "operation_id": "customer_member_daily_activity_management_v1_customer_members_daily_activity_get",
+    "summary": "Customer Member Daily Activity",
+    "name": "customer_member_daily_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/spend_logs/end_users",
+    "operation_id": "list_spend_log_end_users_management_v1_spend_logs_end_users_get",
+    "summary": "List Spend Log End Users",
+    "name": "list_spend_log_end_users"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/spend_logs/users",
+    "operation_id": "list_spend_log_users_management_v1_spend_logs_users_get",
+    "summary": "List Spend Log Users",
+    "name": "list_spend_log_users"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/teams/{team_id}/members",
+    "operation_id": "list_team_members_management_v1_teams__team_id__members_get",
+    "summary": "List Team Members",
+    "name": "list_team_members"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/teams/{team_id}/members/bulk_delete",
+    "operation_id": "bulk_delete_team_members_action_management_v1_teams__team_id__members_bulk_delete_post",
+    "summary": "Bulk Delete Team Members Action",
+    "name": "bulk_delete_team_members_action"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/teams/{team_id}/members/bulk_update",
+    "operation_id": "bulk_update_team_member_budgets_action_management_v1_teams__team_id__members_bulk_update_post",
+    "summary": "Bulk Update Team Member Budgets Action",
+    "name": "bulk_update_team_member_budgets_action"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/users/bulk",
+    "operation_id": "bulk_create_users_route_management_v1_users_bulk_post",
+    "summary": "Bulk Create Users Route",
+    "name": "bulk_create_users"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/users/bulk_delete",
+    "operation_id": "bulk_delete_users_action_management_v1_users_bulk_delete_post",
+    "summary": "Bulk Delete Users Action",
+    "name": "bulk_delete_users_action"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/roles",
+    "operation_id": "list_roles_management_v1_roles_get",
+    "summary": "List Roles",
+    "name": "list_roles"
+  },
+  {
+    "method": "POST",
+    "path": "/management/v1/roles",
+    "operation_id": "create_role_management_v1_roles_post",
+    "summary": "Create Role",
+    "name": "create_role"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users/me/permissions",
+    "operation_id": "get_my_permissions_management_v1_users_me_permissions_get",
+    "summary": "Get My Permissions",
+    "name": "get_my_permissions"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/roles/{role_id}",
+    "operation_id": "update_role_management_v1_roles__role_id__put",
+    "summary": "Update Role",
+    "name": "update_role"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/roles/{role_id}",
+    "operation_id": "delete_role_management_v1_roles__role_id__delete",
+    "summary": "Delete Role",
+    "name": "delete_role"
+  },
+  {
+    "method": "GET",
+    "path": "/management/v1/users/{user_id}/roles",
+    "operation_id": "list_user_roles_management_v1_users__user_id__roles_get",
+    "summary": "List User Roles",
+    "name": "list_user_roles"
+  },
+  {
+    "method": "PUT",
+    "path": "/management/v1/users/{user_id}/roles/{role_id}",
+    "operation_id": "assign_role_management_v1_users__user_id__roles__role_id__put",
+    "summary": "Assign Role",
+    "name": "assign_role"
+  },
+  {
+    "method": "DELETE",
+    "path": "/management/v1/users/{user_id}/roles/{role_id}",
+    "operation_id": "unassign_role_management_v1_users__user_id__roles__role_id__delete",
+    "summary": "Unassign Role",
+    "name": "unassign_role"
+  },
+  {
+    "method": "GET",
+    "path": "/spend/tags",
+    "operation_id": "view_spend_tags_spend_tags_get",
+    "summary": "View Spend Tags",
+    "name": "view_spend_tags"
+  },
+  {
+    "method": "GET",
+    "path": "/spend/capture_rate",
+    "operation_id": "get_spend_capture_rate_spend_capture_rate_get",
+    "summary": "Get Spend Capture Rate",
+    "name": "get_spend_capture_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/user/spend/report",
+    "operation_id": "get_user_spend_report_user_spend_report_get",
+    "summary": "Get User Spend Report",
+    "name": "get_user_spend_report"
+  },
+  {
+    "method": "GET",
+    "path": "/organization/spend/report",
+    "operation_id": "get_organization_spend_report_organization_spend_report_get",
+    "summary": "Get Organization Spend Report",
+    "name": "get_organization_spend_report"
+  },
+  {
+    "method": "GET",
+    "path": "/global/spend/tags",
+    "operation_id": "global_view_spend_tags_global_spend_tags_get",
+    "summary": "Global View Spend Tags",
+    "name": "global_view_spend_tags"
+  },
+  {
+    "method": "POST",
+    "path": "/spend/calculate",
+    "operation_id": "calculate_spend_spend_calculate_post",
+    "summary": "Calculate Spend",
+    "name": "calculate_spend"
+  },
+  {
+    "method": "POST",
+    "path": "/global/spend/reset",
+    "operation_id": "global_spend_reset_global_spend_reset_post",
+    "summary": "Global Spend Reset",
+    "name": "global_spend_reset"
+  },
+  {
+    "method": "GET",
+    "path": "/provider/budgets",
+    "operation_id": "provider_budgets_provider_budgets_get",
+    "summary": "Provider Budgets",
+    "name": "provider_budgets"
+  },
+  {
+    "method": "GET",
+    "path": "/cache/ping",
+    "operation_id": "cache_ping_cache_ping_get",
+    "summary": "Cache Ping",
+    "name": "cache_ping",
+    "read_only_override": false
+  },
+  {
+    "method": "POST",
+    "path": "/cache/delete",
+    "operation_id": "cache_delete_cache_delete_post",
+    "summary": "Cache Delete",
+    "name": "cache_delete"
+  },
+  {
+    "method": "GET",
+    "path": "/cache/redis/info",
+    "operation_id": "cache_redis_info_cache_redis_info_get",
+    "summary": "Cache Redis Info",
+    "name": "cache_redis_info"
+  },
+  {
+    "method": "POST",
+    "path": "/cache/flushall",
+    "operation_id": "cache_flushall_cache_flushall_post",
+    "summary": "Cache Flushall",
+    "name": "flush_cache"
+  },
+  {
+    "method": "GET",
+    "path": "/callbacks/list",
+    "operation_id": "list_callbacks_callbacks_list_get",
+    "summary": "List Callbacks",
+    "name": "list_callbacks"
+  },
+  {
+    "method": "GET",
+    "path": "/callbacks/configs",
+    "operation_id": "get_callback_configs_callbacks_configs_get",
+    "summary": "Get Callback Configs",
+    "name": "get_callback_configs"
+  },
+  {
+    "method": "POST",
+    "path": "/add/allowed_ip",
+    "operation_id": "add_allowed_ip_add_allowed_ip_post",
+    "summary": "Add Allowed Ip",
+    "name": "add_allowed_ip"
+  },
+  {
+    "method": "POST",
+    "path": "/delete/allowed_ip",
+    "operation_id": "delete_allowed_ip_delete_allowed_ip_post",
+    "summary": "Delete Allowed Ip",
+    "name": "delete_allowed_ip"
+  },
+  {
+    "method": "GET",
+    "path": "/get/internal_user_settings",
+    "operation_id": "get_internal_user_settings_get_internal_user_settings_get",
+    "summary": "Get Internal User Settings",
+    "name": "get_internal_user_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/default_team_settings",
+    "operation_id": "get_default_team_settings_get_default_team_settings_get",
+    "summary": "Get Default Team Settings",
+    "name": "get_default_team_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/internal_user_settings",
+    "operation_id": "update_internal_user_settings_update_internal_user_settings_patch",
+    "summary": "Update Internal User Settings",
+    "name": "update_internal_user_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/default_team_settings",
+    "operation_id": "update_default_team_settings_update_default_team_settings_patch",
+    "summary": "Update Default Team Settings",
+    "name": "update_default_team_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/sso_settings",
+    "operation_id": "get_sso_settings_get_sso_settings_get",
+    "summary": "Get Sso Settings",
+    "name": "get_sso_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/sso_settings",
+    "operation_id": "update_sso_settings_update_sso_settings_patch",
+    "summary": "Update Sso Settings",
+    "name": "update_sso_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/ui_theme_settings",
+    "operation_id": "get_ui_theme_settings_get_ui_theme_settings_get",
+    "summary": "Get Ui Theme Settings",
+    "name": "get_ui_theme_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/ui_theme_settings",
+    "operation_id": "update_ui_theme_settings_update_ui_theme_settings_patch",
+    "summary": "Update Ui Theme Settings",
+    "name": "update_ui_theme_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/mcp_semantic_filter_settings",
+    "operation_id": "get_mcp_semantic_filter_settings_get_mcp_semantic_filter_settings_get",
+    "summary": "Get Mcp Semantic Filter Settings",
+    "name": "get_mcp_semantic_filter_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/mcp_semantic_filter_settings",
+    "operation_id": "update_mcp_semantic_filter_settings_update_mcp_semantic_filter_settings_patch",
+    "summary": "Update Mcp Semantic Filter Settings",
+    "name": "update_mcp_semantic_filter_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/websearch_interception_settings",
+    "operation_id": "get_websearch_interception_settings_get_websearch_interception_settings_get",
+    "summary": "Get Websearch Interception Settings",
+    "name": "get_websearch_interception_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/websearch_interception_settings",
+    "operation_id": "update_websearch_interception_settings_update_websearch_interception_settings_patch",
+    "summary": "Update Websearch Interception Settings",
+    "name": "update_websearch_interception_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/mcp_tool_search_settings",
+    "operation_id": "get_mcp_tool_search_settings_get_mcp_tool_search_settings_get",
+    "summary": "Get Mcp Tool Search Settings",
+    "name": "get_mcp_tool_search_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/mcp_tool_search_settings",
+    "operation_id": "update_mcp_tool_search_settings_update_mcp_tool_search_settings_patch",
+    "summary": "Update Mcp Tool Search Settings",
+    "name": "update_mcp_tool_search_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/background_chat_settings",
+    "operation_id": "get_background_chat_settings_get_background_chat_settings_get",
+    "summary": "Get Background Chat Settings",
+    "name": "get_background_chat_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/background_chat_settings",
+    "operation_id": "update_background_chat_settings_update_background_chat_settings_patch",
+    "summary": "Update Background Chat Settings",
+    "name": "update_background_chat_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/ui_settings",
+    "operation_id": "get_ui_settings_get_ui_settings_get",
+    "summary": "Get Ui Settings",
+    "name": "get_ui_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/ui_settings",
+    "operation_id": "update_ui_settings_update_ui_settings_patch",
+    "summary": "Update Ui Settings",
+    "name": "update_ui_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/get/user_banner",
+    "operation_id": "get_user_banner_get_user_banner_get",
+    "summary": "Get User Banner",
+    "name": "get_user_banner"
+  },
+  {
+    "method": "PATCH",
+    "path": "/update/user_banner",
+    "operation_id": "update_user_banner_update_user_banner_patch",
+    "summary": "Update User Banner",
+    "name": "update_user_banner"
+  },
+  {
+    "method": "GET",
+    "path": "/get/latest_release_info",
+    "operation_id": "latest_release_info_get_latest_release_info_get",
+    "summary": "Latest Release Info",
+    "name": "latest_release_info"
+  },
+  {
+    "method": "GET",
+    "path": "/get/reference_exchange_rates",
+    "operation_id": "reference_exchange_rates_get_reference_exchange_rates_get",
+    "summary": "Reference Exchange Rates",
+    "name": "reference_exchange_rates"
+  },
+  {
+    "method": "GET",
+    "path": "/model/provider_plugins",
+    "operation_id": "get_provider_plugins_model_provider_plugins_get",
+    "summary": "Get Provider Plugins",
+    "name": "get_provider_plugins"
+  },
+  {
+    "method": "GET",
+    "path": "/model/{model_id}/kubernetes_pods",
+    "operation_id": "get_kubernetes_pods_model__model_id__kubernetes_pods_get",
+    "summary": "Get Kubernetes Pods",
+    "name": "get_kubernetes_pods"
+  },
+  {
+    "method": "PATCH",
+    "path": "/model/{model_id}/update",
+    "operation_id": "patch_model_model__model_id__update_patch",
+    "summary": "Patch Model",
+    "name": "patch_model"
+  },
+  {
+    "method": "POST",
+    "path": "/model/block",
+    "operation_id": "block_model_model_block_post",
+    "summary": "Block Model",
+    "name": "block_model"
+  },
+  {
+    "method": "POST",
+    "path": "/model/unblock",
+    "operation_id": "unblock_model_model_unblock_post",
+    "summary": "Unblock Model",
+    "name": "unblock_model"
+  },
+  {
+    "method": "POST",
+    "path": "/model/delete",
+    "operation_id": "delete_model_model_delete_post",
+    "summary": "Delete Model",
+    "name": "delete_model"
+  },
+  {
+    "method": "POST",
+    "path": "/model/update",
+    "operation_id": "update_model_model_update_post",
+    "summary": "Update Model",
+    "name": "update_model"
+  },
+  {
+    "method": "POST",
+    "path": "/model_group/make_public",
+    "operation_id": "update_public_model_groups_model_group_make_public_post",
+    "summary": "Update Public Model Groups",
+    "name": "update_public_model_groups"
+  },
+  {
+    "method": "POST",
+    "path": "/model_hub/update_useful_links",
+    "operation_id": "update_useful_links_model_hub_update_useful_links_post",
+    "summary": "Update Useful Links",
+    "name": "update_useful_links"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/classifier/default_prompt",
+    "operation_id": "preview_auto_router_classifier_prompt_auto_router_classifier_default_prompt_post",
+    "summary": "Preview Auto Router Classifier Prompt",
+    "name": "preview_auto_router_classifier_prompt"
+  },
+  {
+    "method": "GET",
+    "path": "/auto_router/classifier/default_prompt",
+    "operation_id": "get_auto_router_classifier_default_prompt_auto_router_classifier_default_prompt_get",
+    "summary": "Get Auto Router Classifier Default Prompt",
+    "name": "get_auto_router_classifier_default_prompt"
+  },
+  {
+    "method": "POST",
+    "path": "/access_group/new",
+    "operation_id": "create_model_group_access_group_new_post",
+    "summary": "Create Model Group",
+    "name": "create_legacy_access_group"
+  },
+  {
+    "method": "GET",
+    "path": "/access_group/list",
+    "operation_id": "list_access_groups_access_group_list_get",
+    "summary": "List Access Groups",
+    "name": "list_legacy_access_groups"
+  },
+  {
+    "method": "GET",
+    "path": "/access_group/{access_group}/info",
+    "operation_id": "get_access_group_info_access_group__access_group__info_get",
+    "summary": "Get Access Group Info",
+    "name": "get_legacy_access_group_info"
+  },
+  {
+    "method": "PUT",
+    "path": "/access_group/{access_group}/update",
+    "operation_id": "update_access_group_access_group__access_group__update_put",
+    "summary": "Update Access Group",
+    "name": "update_legacy_access_group"
+  },
+  {
+    "method": "DELETE",
+    "path": "/access_group/{access_group}/delete",
+    "operation_id": "delete_access_group_access_group__access_group__delete_delete",
+    "summary": "Delete Access Group",
+    "name": "delete_legacy_access_group"
+  },
+  {
+    "method": "GET",
+    "path": "/access_group/{access_group}/budget",
+    "operation_id": "get_access_group_budget_access_group__access_group__budget_get",
+    "summary": "Get Access Group Budget",
+    "name": "get_legacy_access_group_budget"
+  },
+  {
+    "method": "PUT",
+    "path": "/access_group/{access_group}/budget",
+    "operation_id": "set_access_group_budget_access_group__access_group__budget_put",
+    "summary": "Set Access Group Budget",
+    "name": "set_legacy_access_group_budget"
+  },
+  {
+    "method": "DELETE",
+    "path": "/access_group/{access_group}/budget",
+    "operation_id": "delete_access_group_budget_access_group__access_group__budget_delete",
+    "summary": "Delete Access Group Budget",
+    "name": "delete_legacy_access_group_budget"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/validate_complexity_router_config",
+    "operation_id": "validate_complexity_router_config_auto_router_validate_complexity_router_config_post",
+    "summary": "Validate Complexity Router Config",
+    "name": "validate_complexity_router_config"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/availability",
+    "operation_id": "get_auto_router_availability_auto_router_availability_post",
+    "summary": "Get Auto Router Availability",
+    "name": "get_auto_router_availability"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/test_routing",
+    "operation_id": "preview_auto_router_routing_auto_router_test_routing_post",
+    "summary": "Preview Auto Router Routing",
+    "name": "preview_auto_router_routing"
+  },
+  {
+    "method": "GET",
+    "path": "/auto_router/benchmarks",
+    "operation_id": "get_auto_router_benchmarks_auto_router_benchmarks_get",
+    "summary": "Get Auto Router Benchmarks",
+    "name": "get_auto_router_benchmarks"
+  },
+  {
+    "method": "GET",
+    "path": "/auto_router/session",
+    "operation_id": "get_auto_router_session_auto_router_session_get",
+    "summary": "Get Auto Router Session",
+    "name": "get_auto_router_session"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/shadow_eval/start",
+    "operation_id": "start_shadow_eval_auto_router_shadow_eval_start_post",
+    "summary": "Start Shadow Eval",
+    "name": "start_shadow_eval"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/shadow_eval/rubric/start",
+    "operation_id": "start_shadow_eval_rubric_auto_router_shadow_eval_rubric_start_post",
+    "summary": "Start Shadow Eval Rubric",
+    "name": "start_shadow_eval_rubric"
+  },
+  {
+    "method": "GET",
+    "path": "/auto_router/shadow_eval/{job_id}/rubric_results",
+    "operation_id": "get_shadow_eval_rubric_results_auto_router_shadow_eval__job_id__rubric_results_get",
+    "summary": "Get Shadow Eval Rubric Results",
+    "name": "get_shadow_eval_rubric_results"
+  },
+  {
+    "method": "GET",
+    "path": "/auto_router/shadow_eval",
+    "operation_id": "list_shadow_eval_jobs_auto_router_shadow_eval_get",
+    "summary": "List Shadow Eval Jobs",
+    "name": "list_shadow_eval_jobs"
+  },
+  {
+    "method": "GET",
+    "path": "/auto_router/shadow_eval/{job_id}",
+    "operation_id": "get_shadow_eval_job_auto_router_shadow_eval__job_id__get",
+    "summary": "Get Shadow Eval Job",
+    "name": "get_shadow_eval_job"
+  },
+  {
+    "method": "POST",
+    "path": "/auto_router/shadow_eval/{job_id}/stop",
+    "operation_id": "stop_shadow_eval_job_auto_router_shadow_eval__job_id__stop_post",
+    "summary": "Stop Shadow Eval Job",
+    "name": "stop_shadow_eval_job"
+  },
+  {
+    "method": "POST",
+    "path": "/tag/new",
+    "operation_id": "new_tag_tag_new_post",
+    "summary": "New Tag",
+    "name": "create_tag"
+  },
+  {
+    "method": "POST",
+    "path": "/tag/update",
+    "operation_id": "update_tag_tag_update_post",
+    "summary": "Update Tag",
+    "name": "update_tag"
+  },
+  {
+    "method": "POST",
+    "path": "/tag/info",
+    "operation_id": "info_tag_tag_info_post",
+    "summary": "Info Tag",
+    "name": "get_tag"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/list",
+    "operation_id": "list_tags_tag_list_get",
+    "summary": "List Tags",
+    "name": "list_tags"
+  },
+  {
+    "method": "POST",
+    "path": "/tag/delete",
+    "operation_id": "delete_tag_tag_delete_post",
+    "summary": "Delete Tag",
+    "name": "delete_tag"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/daily/activity",
+    "operation_id": "get_tag_daily_activity_tag_daily_activity_get",
+    "summary": "Get Tag Daily Activity",
+    "name": "get_tag_daily_activity"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/workflows/runs",
+    "operation_id": "create_workflow_run_v1_workflows_runs_post",
+    "summary": "Create Workflow Run",
+    "name": "create_workflow_run"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/workflows/runs",
+    "operation_id": "list_workflow_runs_v1_workflows_runs_get",
+    "summary": "List Workflow Runs",
+    "name": "list_workflow_runs"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/workflows/runs/{run_id}",
+    "operation_id": "get_workflow_run_v1_workflows_runs__run_id__get",
+    "summary": "Get Workflow Run",
+    "name": "get_workflow_run"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/workflows/runs/{run_id}",
+    "operation_id": "update_workflow_run_v1_workflows_runs__run_id__patch",
+    "summary": "Update Workflow Run",
+    "name": "update_workflow_run"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/workflows/runs/{run_id}/events",
+    "operation_id": "append_workflow_event_v1_workflows_runs__run_id__events_post",
+    "summary": "Append Workflow Event",
+    "name": "append_workflow_event"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/workflows/runs/{run_id}/events",
+    "operation_id": "list_workflow_events_v1_workflows_runs__run_id__events_get",
+    "summary": "List Workflow Events",
+    "name": "list_workflow_events"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/workflows/runs/{run_id}/messages",
+    "operation_id": "append_workflow_message_v1_workflows_runs__run_id__messages_post",
+    "summary": "Append Workflow Message",
+    "name": "append_workflow_message"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/workflows/runs/{run_id}/messages",
+    "operation_id": "list_workflow_messages_v1_workflows_runs__run_id__messages_get",
+    "summary": "List Workflow Messages",
+    "name": "list_workflow_messages"
+  },
+  {
+    "method": "GET",
+    "path": "/memory/settings",
+    "operation_id": "memory_settings_memory_settings_get",
+    "summary": "Memory Settings",
+    "name": "memory_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/artifact/list",
+    "operation_id": "list_artifacts_artifact_list_get",
+    "summary": "List Artifacts",
+    "name": "list_artifacts"
+  },
+  {
+    "method": "GET",
+    "path": "/artifact/{artifact_id}",
+    "operation_id": "open_artifact_artifact__artifact_id__get",
+    "summary": "Open Artifact",
+    "name": "open_artifact"
+  },
+  {
+    "method": "PATCH",
+    "path": "/artifact/{artifact_id}",
+    "operation_id": "share_artifact_artifact__artifact_id__patch",
+    "summary": "Share Artifact",
+    "name": "share_artifact"
+  },
+  {
+    "method": "DELETE",
+    "path": "/artifact/{artifact_id}",
+    "operation_id": "delete_artifact_artifact__artifact_id__delete",
+    "summary": "Delete Artifact",
+    "name": "delete_artifact"
+  },
+  {
+    "method": "GET",
+    "path": "/artifact/{artifact_id}/comments",
+    "operation_id": "list_artifact_comments_artifact__artifact_id__comments_get",
+    "summary": "List Artifact Comments",
+    "name": "list_artifact_comments"
+  },
+  {
+    "method": "POST",
+    "path": "/artifact/{artifact_id}/comments",
+    "operation_id": "add_artifact_comment_artifact__artifact_id__comments_post",
+    "summary": "Add Artifact Comment",
+    "name": "add_artifact_comment"
+  },
+  {
+    "method": "PATCH",
+    "path": "/artifact/{artifact_id}/comments/{comment_id}",
+    "operation_id": "resolve_artifact_comment_artifact__artifact_id__comments__comment_id__patch",
+    "summary": "Resolve Artifact Comment",
+    "name": "resolve_artifact_comment"
+  },
+  {
+    "method": "DELETE",
+    "path": "/artifact/{artifact_id}/comments/{comment_id}",
+    "operation_id": "delete_artifact_comment_artifact__artifact_id__comments__comment_id__delete",
+    "summary": "Delete Artifact Comment",
+    "name": "delete_artifact_comment"
+  },
+  {
+    "method": "GET",
+    "path": "/artifact/sharing_limit/list",
+    "operation_id": "list_sharing_limits_artifact_sharing_limit_list_get",
+    "summary": "List Sharing Limits",
+    "name": "list_sharing_limits"
+  },
+  {
+    "method": "GET",
+    "path": "/artifact/sharing_limit/effective",
+    "operation_id": "effective_sharing_limit_artifact_sharing_limit_effective_get",
+    "summary": "Effective Sharing Limit",
+    "name": "effective_sharing_limit"
+  },
+  {
+    "method": "PUT",
+    "path": "/artifact/sharing_limit/gateway",
+    "operation_id": "set_gateway_sharing_limit_artifact_sharing_limit_gateway_put",
+    "summary": "Set Gateway Sharing Limit",
+    "name": "set_gateway_sharing_limit"
+  },
+  {
+    "method": "DELETE",
+    "path": "/artifact/sharing_limit/gateway",
+    "operation_id": "clear_gateway_sharing_limit_artifact_sharing_limit_gateway_delete",
+    "summary": "Clear Gateway Sharing Limit",
+    "name": "clear_gateway_sharing_limit"
+  },
+  {
+    "method": "PUT",
+    "path": "/artifact/sharing_limit/{level}/{target_id}",
+    "operation_id": "set_sharing_limit_artifact_sharing_limit__level___target_id__put",
+    "summary": "Set Sharing Limit",
+    "name": "set_sharing_limit"
+  },
+  {
+    "method": "DELETE",
+    "path": "/artifact/sharing_limit/{level}/{target_id}",
+    "operation_id": "clear_sharing_limit_artifact_sharing_limit__level___target_id__delete",
+    "summary": "Clear Sharing Limit",
+    "name": "clear_sharing_limit"
+  },
+  {
+    "method": "GET",
+    "path": "/lens/collection",
+    "operation_id": "read_collection_lens_collection_get",
+    "summary": "Read Collection",
+    "name": "read_collection"
+  },
+  {
+    "method": "PUT",
+    "path": "/lens/collection",
+    "operation_id": "set_collection_lens_collection_put",
+    "summary": "Set Collection",
+    "name": "set_collection"
+  },
+  {
+    "method": "PUT",
+    "path": "/lens/collection/content",
+    "operation_id": "set_message_content_lens_collection_content_put",
+    "summary": "Set Message Content",
+    "name": "set_message_content"
+  },
+  {
+    "method": "GET",
+    "path": "/lens/collection/rules",
+    "operation_id": "collection_rules_lens_collection_rules_get",
+    "summary": "Collection Rules",
+    "name": "collection_rules"
+  },
+  {
+    "method": "PUT",
+    "path": "/lens/collection/rules/{kind}/{entity_id}",
+    "operation_id": "set_collection_rule_lens_collection_rules__kind___entity_id__put",
+    "summary": "Set Collection Rule",
+    "name": "set_collection_rule"
+  },
+  {
+    "method": "GET",
+    "path": "/lens/collection/me",
+    "operation_id": "my_collection_lens_collection_me_get",
+    "summary": "My Collection",
+    "name": "my_collection"
+  },
+  {
+    "method": "GET",
+    "path": "/lens/privacy/me",
+    "operation_id": "get_lens_privacy_lens_privacy_me_get",
+    "summary": "Get Lens Privacy",
+    "name": "get_lens_privacy"
+  },
+  {
+    "method": "PATCH",
+    "path": "/lens/privacy/me",
+    "operation_id": "update_lens_privacy_lens_privacy_me_patch",
+    "summary": "Update Lens Privacy",
+    "name": "update_lens_privacy"
+  },
+  {
+    "method": "GET",
+    "path": "/lens/admin/privacy/exclusions",
+    "operation_id": "list_lens_exclusions_lens_admin_privacy_exclusions_get",
+    "summary": "List Lens Exclusions",
+    "name": "list_lens_exclusions"
+  },
+  {
+    "method": "PUT",
+    "path": "/lens/admin/privacy/exclusions/{user_id}",
+    "operation_id": "add_lens_exclusion_lens_admin_privacy_exclusions__user_id__put",
+    "summary": "Add Lens Exclusion",
+    "name": "add_lens_exclusion"
+  },
+  {
+    "method": "DELETE",
+    "path": "/lens/admin/privacy/exclusions/{user_id}",
+    "operation_id": "remove_lens_exclusion_lens_admin_privacy_exclusions__user_id__delete",
+    "summary": "Remove Lens Exclusion",
+    "name": "remove_lens_exclusion"
+  },
+  {
+    "method": "POST",
+    "path": "/cost/predict-cache",
+    "operation_id": "predict_cache_cost_cost_predict_cache_post",
+    "summary": "Predict Cache Cost",
+    "name": "predict_cache_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/config/cost_discount_config",
+    "operation_id": "get_cost_discount_config_config_cost_discount_config_get",
+    "summary": "Get Cost Discount Config",
+    "name": "get_cost_discount_config"
+  },
+  {
+    "method": "PATCH",
+    "path": "/config/cost_discount_config",
+    "operation_id": "update_cost_discount_config_config_cost_discount_config_patch",
+    "summary": "Update Cost Discount Config",
+    "name": "update_cost_discount_config"
+  },
+  {
+    "method": "GET",
+    "path": "/config/cost_margin_config",
+    "operation_id": "get_cost_margin_config_config_cost_margin_config_get",
+    "summary": "Get Cost Margin Config",
+    "name": "get_cost_margin_config"
+  },
+  {
+    "method": "PATCH",
+    "path": "/config/cost_margin_config",
+    "operation_id": "update_cost_margin_config_config_cost_margin_config_patch",
+    "summary": "Update Cost Margin Config",
+    "name": "update_cost_margin_config"
+  },
+  {
+    "method": "GET",
+    "path": "/config/block_requests_for_models_without_pricing",
+    "operation_id": "get_block_requests_for_models_without_pricing_config_block_requests_for_models_without_pricing_get",
+    "summary": "Get Block Requests For Models Without Pricing",
+    "name": "get_block_requests_for_models_without_pricing"
+  },
+  {
+    "method": "PATCH",
+    "path": "/config/block_requests_for_models_without_pricing",
+    "operation_id": "update_block_requests_for_models_without_pricing_config_block_requests_for_models_without_pricing_patch",
+    "summary": "Update Block Requests For Models Without Pricing",
+    "name": "update_block_requests_for_models_without_pricing"
+  },
+  {
+    "method": "POST",
+    "path": "/cost/estimate",
+    "operation_id": "estimate_cost_cost_estimate_post",
+    "summary": "Estimate Cost",
+    "name": "estimate_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/subscription_accounts/usage",
+    "operation_id": "get_subscription_usage_subscription_accounts_usage_get",
+    "summary": "Get Subscription Usage",
+    "name": "get_subscription_usage"
+  },
+  {
+    "method": "POST",
+    "path": "/subscription_accounts/new",
+    "operation_id": "new_subscription_account_subscription_accounts_new_post",
+    "summary": "New Subscription Account",
+    "name": "new_subscription_account"
+  },
+  {
+    "method": "POST",
+    "path": "/subscription_accounts/update",
+    "operation_id": "update_subscription_account_subscription_accounts_update_post",
+    "summary": "Update Subscription Account",
+    "name": "update_subscription_account"
+  },
+  {
+    "method": "POST",
+    "path": "/subscription_accounts/delete",
+    "operation_id": "delete_subscription_account_subscription_accounts_delete_post",
+    "summary": "Delete Subscription Account",
+    "name": "delete_subscription_account"
+  },
+  {
+    "method": "GET",
+    "path": "/cost_optimization/prompt_caching/requests",
+    "operation_id": "get_prompt_caching_requests_cost_optimization_prompt_caching_requests_get",
+    "summary": "Get Prompt Caching Requests",
+    "name": "get_prompt_caching_requests"
+  },
+  {
+    "method": "GET",
+    "path": "/router/settings",
+    "operation_id": "get_router_settings_router_settings_get",
+    "summary": "Get Router Settings",
+    "name": "get_router_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/router/settings",
+    "operation_id": "update_router_settings_router_settings_patch",
+    "summary": "Update only the supplied router settings; check get_router_settings for configuration ownership first",
+    "name": "update_router_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/router/fields",
+    "operation_id": "get_router_fields_router_fields_get",
+    "summary": "Get Router Fields",
+    "name": "get_router_fields"
+  },
+  {
+    "method": "POST",
+    "path": "/fallback",
+    "operation_id": "create_fallback_fallback_post",
+    "summary": "Create or replace the ordered general, context window or content policy fallback chain for a model",
+    "name": "create_fallback"
+  },
+  {
+    "method": "GET",
+    "path": "/fallback/{model}",
+    "operation_id": "get_fallback_fallback__model__get",
+    "summary": "Get Fallback",
+    "name": "get_fallback"
+  },
+  {
+    "method": "DELETE",
+    "path": "/fallback/{model}",
+    "operation_id": "delete_fallback_fallback__model__delete",
+    "summary": "Delete Fallback",
+    "name": "delete_fallback"
+  },
+  {
+    "method": "GET",
+    "path": "/cache/settings",
+    "operation_id": "get_cache_settings_cache_settings_get",
+    "summary": "Get Cache Settings",
+    "name": "get_cache_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/cache/settings",
+    "operation_id": "update_cache_settings_cache_settings_post",
+    "summary": "Update Cache Settings",
+    "name": "update_cache_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/cache/settings/test",
+    "operation_id": "test_cache_connection_cache_settings_test_post",
+    "summary": "Test Cache Connection",
+    "name": "test_cache_connection"
+  },
+  {
+    "method": "GET",
+    "path": "/alerting/model-deprecations/state",
+    "operation_id": "get_deprecation_alert_state_alerting_model_deprecations_state_get",
+    "summary": "Get Deprecation Alert State",
+    "name": "get_deprecation_alert_state"
+  },
+  {
+    "method": "PUT",
+    "path": "/alerting/model-deprecations/state",
+    "operation_id": "update_deprecation_alert_state_alerting_model_deprecations_state_put",
+    "summary": "Update Deprecation Alert State",
+    "name": "update_deprecation_alert_state"
+  },
+  {
+    "method": "GET",
+    "path": "/alerting/model-deprecations/tags",
+    "operation_id": "get_deprecation_usage_tags_alerting_model_deprecations_tags_get",
+    "summary": "Get Deprecation Usage Tags",
+    "name": "get_deprecation_usage_tags"
+  },
+  {
+    "method": "GET",
+    "path": "/alerts",
+    "operation_id": "list_alerts_alerts_get",
+    "summary": "List saved alerts",
+    "name": "list_saved_alerts"
+  },
+  {
+    "method": "PATCH",
+    "path": "/alerts",
+    "operation_id": "update_open_alerts_alerts_patch",
+    "summary": "Resolve or dismiss matching open alerts",
+    "name": "resolve_or_dismiss_matching_open_alerts"
+  },
+  {
+    "method": "GET",
+    "path": "/alerts/monitoring",
+    "operation_id": "get_monitoring_alerts_monitoring_get",
+    "summary": "Read alert monitoring settings",
+    "name": "read_alert_monitoring_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/alerts/monitoring",
+    "operation_id": "update_monitoring_alerts_monitoring_patch",
+    "summary": "Enable or disable alert monitoring",
+    "name": "enable_or_disable_alert_monitoring"
+  },
+  {
+    "method": "GET",
+    "path": "/alerts/{alert_id}",
+    "operation_id": "get_alert_alerts__alert_id__get",
+    "summary": "Read an alert",
+    "name": "get_alert"
+  },
+  {
+    "method": "PATCH",
+    "path": "/alerts/{alert_id}",
+    "operation_id": "update_alert_alerts__alert_id__patch",
+    "summary": "Change an alert's status",
+    "name": "update_alert"
+  },
+  {
+    "method": "GET",
+    "path": "/coordination_redis/settings",
+    "operation_id": "get_coordination_redis_settings_coordination_redis_settings_get",
+    "summary": "Get Coordination Redis Settings",
+    "name": "get_coordination_redis_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/coordination_redis/settings",
+    "operation_id": "update_coordination_redis_settings_coordination_redis_settings_post",
+    "summary": "Update Coordination Redis Settings",
+    "name": "update_coordination_redis_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/coordination_redis/settings/test",
+    "operation_id": "check_coordination_redis_connection_coordination_redis_settings_test_post",
+    "summary": "Check Coordination Redis Connection",
+    "name": "check_coordination_redis_connection"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/distinct",
+    "operation_id": "get_distinct_user_agent_tags_tag_distinct_get",
+    "summary": "Get Distinct User Agent Tags",
+    "name": "get_distinct_user_agent_tags"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/dau",
+    "operation_id": "get_daily_active_users_tag_dau_get",
+    "summary": "Get Daily Active Users",
+    "name": "get_daily_active_users"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/wau",
+    "operation_id": "get_weekly_active_users_tag_wau_get",
+    "summary": "Get Weekly Active Users",
+    "name": "get_weekly_active_users"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/mau",
+    "operation_id": "get_monthly_active_users_tag_mau_get",
+    "summary": "Get Monthly Active Users",
+    "name": "get_monthly_active_users"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/summary",
+    "operation_id": "get_tag_summary_tag_summary_get",
+    "summary": "Get Tag Summary",
+    "name": "get_tag_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/tag/user-agent/per-user-analytics",
+    "operation_id": "get_per_user_analytics_tag_user_agent_per_user_analytics_get",
+    "summary": "Get Per User Analytics",
+    "name": "get_per_user_analytics"
+  },
+  {
+    "method": "GET",
+    "path": "/gateway/daily/activity",
+    "operation_id": "get_gateway_daily_activity_gateway_daily_activity_get",
+    "summary": "Get Gateway Daily Activity",
+    "name": "get_gateway_daily_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/gateway/errors/activity",
+    "operation_id": "get_request_error_activity_gateway_errors_activity_get",
+    "summary": "Get Request Error Activity",
+    "name": "get_request_error_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/telemetry/reports",
+    "operation_id": "export_telemetry_reports_telemetry_reports_get",
+    "summary": "Export Telemetry Reports",
+    "name": "export_telemetry_reports"
+  },
+  {
+    "method": "GET",
+    "path": "/telemetry/settings",
+    "operation_id": "get_telemetry_settings_telemetry_settings_get",
+    "summary": "Get Telemetry Settings",
+    "name": "get_telemetry_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/telemetry/settings",
+    "operation_id": "update_telemetry_settings_telemetry_settings_put",
+    "summary": "Update Telemetry Settings",
+    "name": "update_telemetry_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/telemetry/ui_events/enabled",
+    "operation_id": "ui_events_enabled_telemetry_ui_events_enabled_get",
+    "summary": "Ui Events Enabled",
+    "name": "ui_events_enabled"
+  },
+  {
+    "method": "GET",
+    "path": "/email/event_settings",
+    "operation_id": "get_email_event_settings_email_event_settings_get",
+    "summary": "Get Email Event Settings",
+    "name": "get_email_event_settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/email/event_settings",
+    "operation_id": "update_event_settings_email_event_settings_patch",
+    "summary": "Update Event Settings",
+    "name": "update_event_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/email/event_settings/reset",
+    "operation_id": "reset_event_settings_email_event_settings_reset_post",
+    "summary": "Reset Event Settings",
+    "name": "reset_event_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/audit",
+    "operation_id": "get_audit_logs_audit_get",
+    "summary": "Get Audit Logs",
+    "name": "get_audit_logs"
+  },
+  {
+    "method": "GET",
+    "path": "/audit/{id}",
+    "operation_id": "get_audit_log_by_id_audit__id__get",
+    "summary": "Get Audit Log By Id",
+    "name": "get_audit_log_by_id"
+  },
+  {
+    "method": "GET",
+    "path": "/user/available_users",
+    "operation_id": "available_enterprise_users_user_available_users_get",
+    "summary": "Available Enterprise Users",
+    "name": "available_enterprise_users"
+  },
+  {
+    "method": "POST",
+    "path": "/project/new",
+    "operation_id": "new_project_project_new_post",
+    "summary": "New Project",
+    "name": "create_project"
+  },
+  {
+    "method": "POST",
+    "path": "/project/update",
+    "operation_id": "update_project_project_update_post",
+    "summary": "Update Project",
+    "name": "update_project"
+  },
+  {
+    "method": "DELETE",
+    "path": "/project/delete",
+    "operation_id": "delete_project_project_delete_delete",
+    "summary": "Delete Project",
+    "name": "delete_project"
+  },
+  {
+    "method": "GET",
+    "path": "/project/info",
+    "operation_id": "project_info_project_info_get",
+    "summary": "Project Info",
+    "name": "project_info"
+  },
+  {
+    "method": "GET",
+    "path": "/project/list",
+    "operation_id": "list_projects_project_list_get",
+    "summary": "List Projects",
+    "name": "list_projects"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/network/client-ip",
+    "operation_id": "get_client_ip_v1_mcp_network_client_ip_get",
+    "summary": "Get Client Ip",
+    "name": "get_client_ip"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/registry.json",
+    "operation_id": "get_mcp_registry_v1_mcp_registry_json_get",
+    "summary": "Get Mcp Registry",
+    "name": "get_mcp_registry"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/sessions",
+    "operation_id": "get_mcp_gateway_sessions_v1_mcp_sessions_get",
+    "summary": "Get Mcp Gateway Sessions",
+    "name": "get_mcp_gateway_sessions"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/sessions",
+    "operation_id": "delete_mcp_gateway_sessions_v1_mcp_sessions_delete",
+    "summary": "Delete Mcp Gateway Sessions",
+    "name": "delete_mcp_gateway_sessions"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/logs",
+    "operation_id": "fetch_mcp_tool_calls_v1_mcp_logs_get",
+    "summary": "Fetch Mcp Tool Calls",
+    "name": "fetch_mcp_tool_calls"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/{server_id}/tools",
+    "operation_id": "fetch_mcp_server_tools_v1_mcp_server__server_id__tools_get",
+    "summary": "Fetch Mcp Server Tools",
+    "name": "fetch_mcp_server_tools"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/server/install",
+    "operation_id": "install_mcp_servers_v1_mcp_server_install_post",
+    "summary": "Install Mcp Servers",
+    "name": "install_mcp_servers"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/server/{server_id}/user-credential",
+    "operation_id": "delete_mcp_user_credential_v1_mcp_server__server_id__user_credential_delete",
+    "summary": "Delete Mcp User Credential",
+    "name": "delete_mcp_user_credential"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/server/{server_id}/oauth-user-credential",
+    "operation_id": "delete_mcp_oauth_user_credential_v1_mcp_server__server_id__oauth_user_credential_delete",
+    "summary": "Delete Mcp Oauth User Credential",
+    "name": "delete_mcp_oauth_user_credential"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/{server_id}/user-credentials",
+    "operation_id": "list_mcp_server_user_credentials_v1_mcp_server__server_id__user_credentials_get",
+    "summary": "List Mcp Server User Credentials",
+    "name": "list_mcp_server_user_credentials"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/server/{server_id}/user-env-vars",
+    "operation_id": "get_mcp_user_env_vars_v1_mcp_server__server_id__user_env_vars_get",
+    "summary": "Get Mcp User Env Vars",
+    "name": "get_mcp_user_env_vars"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/mcp/server/{server_id}/user-env-vars",
+    "operation_id": "clear_mcp_user_env_vars_v1_mcp_server__server_id__user_env_vars_delete",
+    "summary": "Clear Mcp User Env Vars",
+    "name": "clear_mcp_user_env_vars"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/user-env-vars/status",
+    "operation_id": "list_mcp_user_env_var_status_v1_mcp_user_env_vars_status_get",
+    "summary": "List Mcp User Env Var Status",
+    "name": "list_mcp_user_env_var_status"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/mcp/make_public",
+    "operation_id": "make_mcp_servers_public_v1_mcp_make_public_post",
+    "summary": "Make Mcp Servers Public",
+    "name": "make_mcp_servers_public"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/mcp/openapi-registry",
+    "operation_id": "get_openapi_registry_v1_mcp_openapi_registry_get",
+    "summary": "Get Openapi Registry",
+    "name": "get_openapi_registry"
+  },
+  {
+    "method": "POST",
+    "path": "/apply_guardrail",
+    "operation_id": "apply_guardrail_apply_guardrail_post",
+    "summary": "Apply Guardrail",
+    "name": "apply_guardrail_legacy"
+  },
+  {
+    "method": "POST",
+    "path": "/guardrails",
+    "operation_id": "create_guardrail_guardrails_post",
+    "summary": "Create Guardrail",
+    "name": "create_guardrail"
+  },
+  {
+    "method": "POST",
+    "path": "/guardrails/apply_guardrail",
+    "operation_id": "apply_guardrail_guardrails_apply_guardrail_post",
+    "summary": "Apply Guardrail",
+    "name": "apply_guardrail"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/list",
+    "operation_id": "list_guardrails_guardrails_list_get",
+    "summary": "List Guardrails",
+    "name": "list_guardrails"
+  },
+  {
+    "method": "POST",
+    "path": "/guardrails/register",
+    "operation_id": "register_guardrail_guardrails_register_post",
+    "summary": "Register Guardrail",
+    "name": "register_guardrail"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/submissions",
+    "operation_id": "list_guardrail_submissions_guardrails_submissions_get",
+    "summary": "List Guardrail Submissions",
+    "name": "list_guardrail_submissions"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/submissions/{guardrail_id}",
+    "operation_id": "get_guardrail_submission_guardrails_submissions__guardrail_id__get",
+    "summary": "Get Guardrail Submission",
+    "name": "get_guardrail_submission"
+  },
+  {
+    "method": "POST",
+    "path": "/guardrails/submissions/{guardrail_id}/approve",
+    "operation_id": "approve_guardrail_submission_guardrails_submissions__guardrail_id__approve_post",
+    "summary": "Approve Guardrail Submission",
+    "name": "approve_guardrail_submission"
+  },
+  {
+    "method": "POST",
+    "path": "/guardrails/submissions/{guardrail_id}/reject",
+    "operation_id": "reject_guardrail_submission_guardrails_submissions__guardrail_id__reject_post",
+    "summary": "Reject Guardrail Submission",
+    "name": "reject_guardrail_submission"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/ui/add_guardrail_settings",
+    "operation_id": "get_guardrail_ui_settings_guardrails_ui_add_guardrail_settings_get",
+    "summary": "Get Guardrail Ui Settings",
+    "name": "get_guardrail_ui_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/ui/category_yaml/{category_name}",
+    "operation_id": "get_category_yaml_guardrails_ui_category_yaml__category_name__get",
+    "summary": "Get Category Yaml",
+    "name": "get_category_yaml"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/ui/major_airlines",
+    "operation_id": "get_major_airlines_guardrails_ui_major_airlines_get",
+    "summary": "Get Major Airlines",
+    "name": "get_major_airlines"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/ui/provider_specific_params",
+    "operation_id": "get_provider_specific_params_guardrails_ui_provider_specific_params_get",
+    "summary": "Get Provider Specific Params",
+    "name": "get_provider_specific_params"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/usage/detail/{guardrail_id}",
+    "operation_id": "guardrails_usage_detail_guardrails_usage_detail__guardrail_id__get",
+    "summary": "Guardrails Usage Detail",
+    "name": "guardrails_usage_detail"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/usage/logs",
+    "operation_id": "guardrails_usage_logs_guardrails_usage_logs_get",
+    "summary": "Guardrails Usage Logs",
+    "name": "guardrails_usage_logs"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/usage/overview",
+    "operation_id": "guardrails_usage_overview_guardrails_usage_overview_get",
+    "summary": "Guardrails Usage Overview",
+    "name": "guardrails_usage_overview"
+  },
+  {
+    "method": "POST",
+    "path": "/guardrails/validate_blocked_words_file",
+    "operation_id": "validate_blocked_words_file_guardrails_validate_blocked_words_file_post",
+    "summary": "Validate Blocked Words File",
+    "name": "validate_blocked_words_file"
+  },
+  {
+    "method": "DELETE",
+    "path": "/guardrails/{guardrail_id}",
+    "operation_id": "delete_guardrail_guardrails__guardrail_id__delete",
+    "summary": "Delete Guardrail",
+    "name": "delete_guardrail"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/{guardrail_id}",
+    "operation_id": "get_guardrail_info_guardrails__guardrail_id__get",
+    "summary": "Get Guardrail Info",
+    "name": "get_guardrail"
+  },
+  {
+    "method": "PATCH",
+    "path": "/guardrails/{guardrail_id}",
+    "operation_id": "patch_guardrail_guardrails__guardrail_id__patch",
+    "summary": "Patch Guardrail",
+    "name": "patch_guardrail"
+  },
+  {
+    "method": "PUT",
+    "path": "/guardrails/{guardrail_id}",
+    "operation_id": "update_guardrail_guardrails__guardrail_id__put",
+    "summary": "Update Guardrail",
+    "name": "update_guardrail"
+  },
+  {
+    "method": "GET",
+    "path": "/guardrails/{guardrail_id}/info",
+    "operation_id": "get_guardrail_info_guardrails__guardrail_id__info_get",
+    "summary": "Get Guardrail Info",
+    "name": "get_guardrail_info"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/usage/overview",
+    "operation_id": "policies_usage_overview_policies_usage_overview_get",
+    "summary": "Policies Usage Overview",
+    "name": "policies_usage_overview"
+  },
+  {
+    "method": "GET",
+    "path": "/v2/guardrails/list",
+    "operation_id": "list_guardrails_v2_v2_guardrails_list_get",
+    "summary": "List Guardrails V2",
+    "name": "list_guardrails_v2"
+  },
+  {
+    "method": "GET",
+    "path": "/policy/info/{policy_name}",
+    "operation_id": "get_policy_info_policy_info__policy_name__get",
+    "summary": "Get Policy Info",
+    "name": "get_policy_info"
+  },
+  {
+    "method": "GET",
+    "path": "/policy/list",
+    "operation_id": "list_policies_policy_list_get",
+    "summary": "List Policies",
+    "name": "list_policies_legacy"
+  },
+  {
+    "method": "GET",
+    "path": "/policy/templates",
+    "operation_id": "get_policy_templates_policy_templates_get",
+    "summary": "Get Policy Templates",
+    "name": "get_policy_templates"
+  },
+  {
+    "method": "POST",
+    "path": "/policy/templates/enrich",
+    "operation_id": "enrich_policy_template_policy_templates_enrich_post",
+    "summary": "Enrich Policy Template",
+    "name": "enrich_policy_template"
+  },
+  {
+    "method": "POST",
+    "path": "/policy/templates/suggest",
+    "operation_id": "suggest_policy_templates_policy_templates_suggest_post",
+    "summary": "Suggest Policy Templates",
+    "name": "suggest_policy_templates"
+  },
+  {
+    "method": "POST",
+    "path": "/policy/templates/test",
+    "operation_id": "test_policy_template_policy_templates_test_post",
+    "summary": "Test Policy Template",
+    "name": "test_policy_template"
+  },
+  {
+    "method": "POST",
+    "path": "/policy/test",
+    "operation_id": "test_policy_matching_policy_test_post",
+    "summary": "Test Policy Matching",
+    "name": "test_policy_matching"
+  },
+  {
+    "method": "POST",
+    "path": "/policy/validate",
+    "operation_id": "validate_policy_policy_validate_post",
+    "summary": "Validate Policy",
+    "name": "validate_policy"
+  },
+  {
+    "method": "POST",
+    "path": "/utils/test_policies_and_guardrails",
+    "operation_id": "test_policies_and_guardrails_utils_test_policies_and_guardrails_post",
+    "summary": "Test Policies And Guardrails",
+    "name": "test_policies_and_guardrails"
+  },
+  {
+    "method": "POST",
+    "path": "/policies",
+    "operation_id": "create_policy_policies_post",
+    "summary": "Create Policy",
+    "name": "create_policy"
+  },
+  {
+    "method": "POST",
+    "path": "/policies/attachments",
+    "operation_id": "create_policy_attachment_policies_attachments_post",
+    "summary": "Create Policy Attachment",
+    "name": "create_policy_attachment"
+  },
+  {
+    "method": "POST",
+    "path": "/policies/attachments/estimate-impact",
+    "operation_id": "estimate_attachment_impact_policies_attachments_estimate_impact_post",
+    "summary": "Estimate Attachment Impact",
+    "name": "estimate_attachment_impact"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/attachments/list",
+    "operation_id": "list_policy_attachments_policies_attachments_list_get",
+    "summary": "List Policy Attachments",
+    "name": "list_policy_attachments"
+  },
+  {
+    "method": "DELETE",
+    "path": "/policies/attachments/{attachment_id}",
+    "operation_id": "delete_policy_attachment_policies_attachments__attachment_id__delete",
+    "summary": "Delete Policy Attachment",
+    "name": "delete_policy_attachment"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/attachments/{attachment_id}",
+    "operation_id": "get_policy_attachment_policies_attachments__attachment_id__get",
+    "summary": "Get Policy Attachment",
+    "name": "get_policy_attachment"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/compare",
+    "operation_id": "compare_policy_versions_policies_compare_get",
+    "summary": "Compare Policy Versions",
+    "name": "compare_policy_versions"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/list",
+    "operation_id": "list_policies_policies_list_get",
+    "summary": "List Policies",
+    "name": "list_policies"
+  },
+  {
+    "method": "DELETE",
+    "path": "/policies/name/{policy_name}/all-versions",
+    "operation_id": "delete_all_policy_versions_policies_name__policy_name__all_versions_delete",
+    "summary": "Delete All Policy Versions",
+    "name": "delete_all_policy_versions"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/name/{policy_name}/versions",
+    "operation_id": "list_policy_versions_policies_name__policy_name__versions_get",
+    "summary": "List Policy Versions",
+    "name": "list_policy_versions"
+  },
+  {
+    "method": "POST",
+    "path": "/policies/name/{policy_name}/versions",
+    "operation_id": "create_policy_version_policies_name__policy_name__versions_post",
+    "summary": "Create Policy Version",
+    "name": "create_policy_version"
+  },
+  {
+    "method": "POST",
+    "path": "/policies/resolve",
+    "operation_id": "resolve_policies_for_context_policies_resolve_post",
+    "summary": "Resolve Policies For Context",
+    "name": "resolve_policies_for_context"
+  },
+  {
+    "method": "POST",
+    "path": "/policies/test-pipeline",
+    "operation_id": "test_pipeline_policies_test_pipeline_post",
+    "summary": "Test Pipeline",
+    "name": "test_pipeline"
+  },
+  {
+    "method": "DELETE",
+    "path": "/policies/{policy_id}",
+    "operation_id": "delete_policy_policies__policy_id__delete",
+    "summary": "Delete Policy",
+    "name": "delete_policy"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/{policy_id}",
+    "operation_id": "get_policy_policies__policy_id__get",
+    "summary": "Get Policy",
+    "name": "get_policy"
+  },
+  {
+    "method": "PUT",
+    "path": "/policies/{policy_id}",
+    "operation_id": "update_policy_policies__policy_id__put",
+    "summary": "Update Policy",
+    "name": "update_policy"
+  },
+  {
+    "method": "GET",
+    "path": "/policies/{policy_id}/resolved-guardrails",
+    "operation_id": "get_resolved_guardrails_policies__policy_id__resolved_guardrails_get",
+    "summary": "Get Resolved Guardrails",
+    "name": "get_resolved_guardrails"
+  },
+  {
+    "method": "PUT",
+    "path": "/policies/{policy_id}/status",
+    "operation_id": "update_policy_version_status_policies__policy_id__status_put",
+    "summary": "Update Policy Version Status",
+    "name": "update_policy_version_status"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/daily/activity",
+    "operation_id": "get_agent_daily_activity_agent_daily_activity_get",
+    "summary": "Get Agent Daily Activity",
+    "name": "get_agent_daily_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/agents",
+    "operation_id": "get_agents_v1_agents_get",
+    "summary": "Get Agents",
+    "name": "get_agents"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/agents",
+    "operation_id": "create_agent_v1_agents_post",
+    "summary": "Create Agent",
+    "name": "create_agent"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/agents/identity/providers",
+    "operation_id": "get_agent_identity_providers_v1_agents_identity_providers_get",
+    "summary": "Get Agent Identity Providers",
+    "name": "get_agent_identity_providers"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/agents/identity/providers/okta",
+    "operation_id": "get_okta_agent_identity_providers_v1_agents_identity_providers_okta_get",
+    "summary": "Get Okta Agent Identity Providers",
+    "name": "get_okta_agent_identity_providers"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/agents/make_public",
+    "operation_id": "make_agents_public_v1_agents_make_public_post",
+    "summary": "Make Agents Public",
+    "name": "make_agents_public"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/agents/{agent_id}",
+    "operation_id": "delete_agent_v1_agents__agent_id__delete",
+    "summary": "Delete Agent",
+    "name": "delete_agent"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/agents/{agent_id}",
+    "operation_id": "get_agent_by_id_v1_agents__agent_id__get",
+    "summary": "Get Agent By Id",
+    "name": "get_agent_by_id"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/agents/{agent_id}",
+    "operation_id": "patch_agent_v1_agents__agent_id__patch",
+    "summary": "Patch Agent",
+    "name": "patch_agent"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/agents/{agent_id}",
+    "operation_id": "update_agent_v1_agents__agent_id__put",
+    "summary": "Update Agent",
+    "name": "update_agent"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/agents/{agent_id}/identity",
+    "operation_id": "get_agent_identity_status_v1_agents__agent_id__identity_get",
+    "summary": "Get Agent Identity Status",
+    "name": "get_agent_identity_status"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/agents/{agent_id}/kill_switch",
+    "operation_id": "trigger_agent_kill_switch_v1_agents__agent_id__kill_switch_post",
+    "summary": "Trigger Agent Kill Switch",
+    "name": "trigger_agent_kill_switch"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/agents/{agent_id}/make_public",
+    "operation_id": "make_agent_public_v1_agents__agent_id__make_public_post",
+    "summary": "Make Agent Public",
+    "name": "make_agent_public"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/vector_store/list",
+    "operation_id": "list_vector_stores_v1_vector_store_list_get",
+    "summary": "List Vector Stores",
+    "name": "list_vector_stores_v1"
+  },
+  {
+    "method": "POST",
+    "path": "/vector_store/delete",
+    "operation_id": "delete_vector_store_vector_store_delete_post",
+    "summary": "Delete Vector Store",
+    "name": "delete_vector_store"
+  },
+  {
+    "method": "POST",
+    "path": "/vector_store/info",
+    "operation_id": "get_vector_store_info_vector_store_info_post",
+    "summary": "Get Vector Store Info",
+    "name": "get_vector_store_info"
+  },
+  {
+    "method": "GET",
+    "path": "/vector_store/list",
+    "operation_id": "list_vector_stores_vector_store_list_get",
+    "summary": "List Vector Stores",
+    "name": "list_vector_stores"
+  },
+  {
+    "method": "POST",
+    "path": "/vector_store/new",
+    "operation_id": "new_vector_store_vector_store_new_post",
+    "summary": "New Vector Store",
+    "name": "new_vector_store"
+  },
+  {
+    "method": "POST",
+    "path": "/vector_store/update",
+    "operation_id": "update_vector_store_vector_store_update_post",
+    "summary": "Update Vector Store",
+    "name": "update_vector_store"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/tool/list",
+    "operation_id": "list_tools_v1_tool_list_get",
+    "summary": "List Tools",
+    "name": "list_gateway_tools"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/tool/policy",
+    "operation_id": "update_tool_policy_v1_tool_policy_post",
+    "summary": "Update Tool Policy",
+    "name": "update_tool_policy"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/tool/policy/options",
+    "operation_id": "get_tool_policy_options_v1_tool_policy_options_get",
+    "summary": "Get Tool Policy Options",
+    "name": "get_tool_policy_options"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/tool/spend",
+    "operation_id": "get_tool_spend_v1_tool_spend_get",
+    "summary": "Get Tool Spend",
+    "name": "get_tool_spend"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/tool/{tool_name}",
+    "operation_id": "get_tool_v1_tool__tool_name__get",
+    "summary": "Get Tool",
+    "name": "get_tool"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/tool/{tool_name}/detail",
+    "operation_id": "get_tool_detail_v1_tool__tool_name__detail_get",
+    "summary": "Get Tool Detail",
+    "name": "get_tool_detail"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/tool/{tool_name}/logs",
+    "operation_id": "get_tool_usage_logs_v1_tool__tool_name__logs_get",
+    "summary": "Get Tool Usage Logs",
+    "name": "get_tool_usage_logs"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/tool/{tool_name}/overrides",
+    "operation_id": "delete_tool_policy_override_v1_tool__tool_name__overrides_delete",
+    "summary": "Delete Tool Policy Override",
+    "name": "delete_tool_policy_override"
+  },
+  {
+    "method": "GET",
+    "path": "/model-insights",
+    "operation_id": "get_model_insights_model_insights_get",
+    "summary": "Get Model Insights",
+    "name": "get_model_insights"
+  },
+  {
+    "method": "GET",
+    "path": "/model-insights/tasks",
+    "operation_id": "get_model_insight_tasks_model_insights_tasks_get",
+    "summary": "Get Model Insight Tasks",
+    "name": "get_model_insight_tasks"
+  },
+  {
+    "method": "POST",
+    "path": "/search_tools",
+    "operation_id": "create_search_tool_search_tools_post",
+    "summary": "Create Search Tool",
+    "name": "create_search_tool"
+  },
+  {
+    "method": "GET",
+    "path": "/search_tools/list",
+    "operation_id": "list_search_tools_search_tools_list_get",
+    "summary": "List Search Tools",
+    "name": "list_search_tools"
+  },
+  {
+    "method": "POST",
+    "path": "/search_tools/test_connection",
+    "operation_id": "test_search_tool_connection_search_tools_test_connection_post",
+    "summary": "Test Search Tool Connection",
+    "name": "test_search_tool_connection"
+  },
+  {
+    "method": "GET",
+    "path": "/search_tools/ui/available_providers",
+    "operation_id": "get_available_search_providers_search_tools_ui_available_providers_get",
+    "summary": "Get Available Search Providers",
+    "name": "get_available_search_providers"
+  },
+  {
+    "method": "DELETE",
+    "path": "/search_tools/{search_tool_id}",
+    "operation_id": "delete_search_tool_search_tools__search_tool_id__delete",
+    "summary": "Delete Search Tool",
+    "name": "delete_search_tool"
+  },
+  {
+    "method": "GET",
+    "path": "/search_tools/{search_tool_id}",
+    "operation_id": "get_search_tool_info_search_tools__search_tool_id__get",
+    "summary": "Get Search Tool Info",
+    "name": "get_search_tool_info"
+  },
+  {
+    "method": "PUT",
+    "path": "/search_tools/{search_tool_id}",
+    "operation_id": "update_search_tool_search_tools__search_tool_id__put",
+    "summary": "Update Search Tool",
+    "name": "update_search_tool"
+  },
+  {
+    "method": "DELETE",
+    "path": "/config_overrides/cyberark",
+    "operation_id": "delete_cyberark_config_config_overrides_cyberark_delete",
+    "summary": "Delete Cyberark Config",
+    "name": "delete_cyberark_config"
+  },
+  {
+    "method": "GET",
+    "path": "/config_overrides/cyberark",
+    "operation_id": "get_cyberark_config_config_overrides_cyberark_get",
+    "summary": "Get Cyberark Config",
+    "name": "get_cyberark_config"
+  },
+  {
+    "method": "POST",
+    "path": "/config_overrides/cyberark",
+    "operation_id": "update_cyberark_config_config_overrides_cyberark_post",
+    "summary": "Update Cyberark Config",
+    "name": "update_cyberark_config"
+  },
+  {
+    "method": "POST",
+    "path": "/config_overrides/cyberark/test_connection",
+    "operation_id": "test_cyberark_connection_config_overrides_cyberark_test_connection_post",
+    "summary": "Test Cyberark Connection",
+    "name": "test_cyberark_connection"
+  },
+  {
+    "method": "DELETE",
+    "path": "/config_overrides/hashicorp_vault",
+    "operation_id": "delete_hashicorp_vault_config_config_overrides_hashicorp_vault_delete",
+    "summary": "Delete Hashicorp Vault Config",
+    "name": "delete_hashicorp_vault_config"
+  },
+  {
+    "method": "GET",
+    "path": "/config_overrides/hashicorp_vault",
+    "operation_id": "get_hashicorp_vault_config_config_overrides_hashicorp_vault_get",
+    "summary": "Get Hashicorp Vault Config",
+    "name": "get_hashicorp_vault_config"
+  },
+  {
+    "method": "POST",
+    "path": "/config_overrides/hashicorp_vault",
+    "operation_id": "update_hashicorp_vault_config_config_overrides_hashicorp_vault_post",
+    "summary": "Update Hashicorp Vault Config",
+    "name": "update_hashicorp_vault_config"
+  },
+  {
+    "method": "POST",
+    "path": "/config_overrides/hashicorp_vault/test_connection",
+    "operation_id": "test_hashicorp_vault_connection_config_overrides_hashicorp_vault_test_connection_post",
+    "summary": "Test Hashicorp Vault Connection",
+    "name": "test_hashicorp_vault_connection"
+  },
+  {
+    "method": "GET",
+    "path": "/claude-code/plugins",
+    "operation_id": "list_plugins_claude_code_plugins_get",
+    "summary": "List Plugins",
+    "name": "list_plugins"
+  },
+  {
+    "method": "POST",
+    "path": "/claude-code/plugins",
+    "operation_id": "register_plugin_claude_code_plugins_post",
+    "summary": "Register Plugin",
+    "name": "register_plugin"
+  },
+  {
+    "method": "DELETE",
+    "path": "/claude-code/plugins/{plugin_name}",
+    "operation_id": "delete_plugin_claude_code_plugins__plugin_name__delete",
+    "summary": "Delete Plugin",
+    "name": "delete_plugin"
+  },
+  {
+    "method": "GET",
+    "path": "/claude-code/plugins/{plugin_name}",
+    "operation_id": "get_plugin_claude_code_plugins__plugin_name__get",
+    "summary": "Get Plugin",
+    "name": "get_plugin"
+  },
+  {
+    "method": "PUT",
+    "path": "/claude-code/plugins/{plugin_name}",
+    "operation_id": "update_plugin_claude_code_plugins__plugin_name__put",
+    "summary": "Update Plugin",
+    "name": "update_plugin"
+  },
+  {
+    "method": "POST",
+    "path": "/claude-code/plugins/{plugin_name}/disable",
+    "operation_id": "disable_plugin_claude_code_plugins__plugin_name__disable_post",
+    "summary": "Disable Plugin",
+    "name": "disable_plugin"
+  },
+  {
+    "method": "GET",
+    "path": "/claude-code/plugins/{plugin_name}/downloads",
+    "operation_id": "get_plugin_downloads_claude_code_plugins__plugin_name__downloads_get",
+    "summary": "Get Plugin Downloads",
+    "name": "get_plugin_downloads"
+  },
+  {
+    "method": "POST",
+    "path": "/claude-code/plugins/{plugin_name}/enable",
+    "operation_id": "enable_plugin_claude_code_plugins__plugin_name__enable_post",
+    "summary": "Enable Plugin",
+    "name": "enable_plugin"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2",
+    "operation_id": "get_scim_base_scim_v2_get",
+    "summary": "Get Scim Base",
+    "name": "scim_get_scim_base"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/Groups",
+    "operation_id": "get_groups_scim_v2_Groups_get",
+    "summary": "Get Groups",
+    "name": "scim_get_groups"
+  },
+  {
+    "method": "POST",
+    "path": "/scim/v2/Groups",
+    "operation_id": "create_group_scim_v2_Groups_post",
+    "summary": "Create Group",
+    "name": "scim_create_group"
+  },
+  {
+    "method": "DELETE",
+    "path": "/scim/v2/Groups/{group_id}",
+    "operation_id": "delete_group_scim_v2_Groups__group_id__delete",
+    "summary": "Delete Group",
+    "name": "scim_delete_group"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/Groups/{group_id}",
+    "operation_id": "get_group_scim_v2_Groups__group_id__get",
+    "summary": "Get Group",
+    "name": "scim_get_group"
+  },
+  {
+    "method": "PATCH",
+    "path": "/scim/v2/Groups/{group_id}",
+    "operation_id": "patch_group_scim_v2_Groups__group_id__patch",
+    "summary": "Patch Group",
+    "name": "scim_patch_group"
+  },
+  {
+    "method": "PUT",
+    "path": "/scim/v2/Groups/{group_id}",
+    "operation_id": "update_group_scim_v2_Groups__group_id__put",
+    "summary": "Update Group",
+    "name": "scim_update_group"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/ResourceTypes",
+    "operation_id": "get_resource_types_scim_v2_ResourceTypes_get",
+    "summary": "Get Resource Types",
+    "name": "scim_get_resource_types"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/ResourceTypes/{resource_type_id}",
+    "operation_id": "get_resource_type_scim_v2_ResourceTypes__resource_type_id__get",
+    "summary": "Get Resource Type",
+    "name": "scim_get_resource_type"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/Schemas",
+    "operation_id": "get_schemas_scim_v2_Schemas_get",
+    "summary": "Get Schemas",
+    "name": "scim_get_schemas"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/Schemas/{schema_id}",
+    "operation_id": "get_schema_scim_v2_Schemas__schema_id__get",
+    "summary": "Get Schema",
+    "name": "scim_get_schema"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/ServiceProviderConfig",
+    "operation_id": "get_service_provider_config_scim_v2_ServiceProviderConfig_get",
+    "summary": "Get Service Provider Config",
+    "name": "scim_get_service_provider_config"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/Users",
+    "operation_id": "get_users_scim_v2_Users_get",
+    "summary": "Get Users",
+    "name": "scim_get_users"
+  },
+  {
+    "method": "POST",
+    "path": "/scim/v2/Users",
+    "operation_id": "create_user_scim_v2_Users_post",
+    "summary": "Create User",
+    "name": "scim_create_user"
+  },
+  {
+    "method": "DELETE",
+    "path": "/scim/v2/Users/{user_id}",
+    "operation_id": "delete_user_scim_v2_Users__user_id__delete",
+    "summary": "Delete User",
+    "name": "scim_delete_user"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/Users/{user_id}",
+    "operation_id": "get_user_scim_v2_Users__user_id__get",
+    "summary": "Get User",
+    "name": "scim_get_user"
+  },
+  {
+    "method": "PATCH",
+    "path": "/scim/v2/Users/{user_id}",
+    "operation_id": "patch_user_scim_v2_Users__user_id__patch",
+    "summary": "Patch User",
+    "name": "scim_patch_user"
+  },
+  {
+    "method": "PUT",
+    "path": "/scim/v2/Users/{user_id}",
+    "operation_id": "update_user_scim_v2_Users__user_id__put",
+    "summary": "Update User",
+    "name": "scim_update_user"
+  },
+  {
+    "method": "GET",
+    "path": "/scim/v2/placeholders",
+    "operation_id": "list_placeholders_scim_v2_placeholders_get",
+    "summary": "List Placeholders",
+    "name": "scim_list_placeholders"
+  },
+  {
+    "method": "POST",
+    "path": "/scim/v2/placeholders/{user_id}/merge",
+    "operation_id": "merge_placeholder_scim_v2_placeholders__user_id__merge_post",
+    "summary": "Merge Placeholder",
+    "name": "scim_merge_placeholder"
+  },
+  {
+    "method": "DELETE",
+    "path": "/cloudzero/delete",
+    "operation_id": "delete_cloudzero_settings_cloudzero_delete_delete",
+    "summary": "Delete Cloudzero Settings",
+    "name": "delete_cloudzero_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/cloudzero/dry-run",
+    "operation_id": "cloudzero_dry_run_export_cloudzero_dry_run_post",
+    "summary": "Cloudzero Dry Run Export",
+    "name": "cloudzero_dry_run_export"
+  },
+  {
+    "method": "POST",
+    "path": "/cloudzero/export",
+    "operation_id": "cloudzero_export_cloudzero_export_post",
+    "summary": "Cloudzero Export",
+    "name": "cloudzero_export"
+  },
+  {
+    "method": "POST",
+    "path": "/cloudzero/init",
+    "operation_id": "init_cloudzero_settings_cloudzero_init_post",
+    "summary": "Init Cloudzero Settings",
+    "name": "init_cloudzero_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/cloudzero/settings",
+    "operation_id": "get_cloudzero_settings_cloudzero_settings_get",
+    "summary": "Get Cloudzero Settings",
+    "name": "get_cloudzero_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/cloudzero/settings",
+    "operation_id": "update_cloudzero_settings_cloudzero_settings_put",
+    "summary": "Update Cloudzero Settings",
+    "name": "update_cloudzero_settings"
+  },
+  {
+    "method": "DELETE",
+    "path": "/vantage/delete",
+    "operation_id": "delete_vantage_settings_vantage_delete_delete",
+    "summary": "Delete Vantage Settings",
+    "name": "delete_vantage_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/vantage/dry-run",
+    "operation_id": "vantage_dry_run_export_vantage_dry_run_post",
+    "summary": "Vantage Dry Run Export",
+    "name": "vantage_dry_run_export"
+  },
+  {
+    "method": "POST",
+    "path": "/vantage/export",
+    "operation_id": "vantage_export_vantage_export_post",
+    "summary": "Vantage Export",
+    "name": "vantage_export"
+  },
+  {
+    "method": "POST",
+    "path": "/vantage/init",
+    "operation_id": "init_vantage_settings_vantage_init_post",
+    "summary": "Init Vantage Settings",
+    "name": "init_vantage_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/vantage/settings",
+    "operation_id": "get_vantage_settings_vantage_settings_get",
+    "summary": "Get Vantage Settings",
+    "name": "get_vantage_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/vantage/settings",
+    "operation_id": "update_vantage_settings_vantage_settings_put",
+    "summary": "Update Vantage Settings",
+    "name": "update_vantage_settings"
+  },
+  {
+    "method": "POST",
+    "path": "/prompts",
+    "operation_id": "create_prompt_prompts_post",
+    "summary": "Create Prompt",
+    "name": "create_prompt"
+  },
+  {
+    "method": "GET",
+    "path": "/prompts/list",
+    "operation_id": "list_prompts_prompts_list_get",
+    "summary": "List Prompts",
+    "name": "list_prompts"
+  },
+  {
+    "method": "POST",
+    "path": "/prompts/test",
+    "operation_id": "test_prompt_prompts_test_post",
+    "summary": "Test Prompt",
+    "name": "test_prompt"
+  },
+  {
+    "method": "DELETE",
+    "path": "/prompts/{prompt_id}",
+    "operation_id": "delete_prompt_prompts__prompt_id__delete",
+    "summary": "Delete Prompt",
+    "name": "delete_prompt"
+  },
+  {
+    "method": "GET",
+    "path": "/prompts/{prompt_id}",
+    "operation_id": "get_prompt_info_prompts__prompt_id__get",
+    "summary": "Get Prompt Info",
+    "name": "get_prompt"
+  },
+  {
+    "method": "PATCH",
+    "path": "/prompts/{prompt_id}",
+    "operation_id": "patch_prompt_prompts__prompt_id__patch",
+    "summary": "Patch Prompt",
+    "name": "patch_prompt"
+  },
+  {
+    "method": "PUT",
+    "path": "/prompts/{prompt_id}",
+    "operation_id": "update_prompt_prompts__prompt_id__put",
+    "summary": "Update Prompt",
+    "name": "update_prompt"
+  },
+  {
+    "method": "GET",
+    "path": "/prompts/{prompt_id}/info",
+    "operation_id": "get_prompt_info_prompts__prompt_id__info_get",
+    "summary": "Get Prompt Info",
+    "name": "get_prompt_info"
+  },
+  {
+    "method": "GET",
+    "path": "/prompts/{prompt_id}/versions",
+    "operation_id": "get_prompt_versions_prompts__prompt_id__versions_get",
+    "summary": "Get Prompt Versions",
+    "name": "get_prompt_versions"
+  },
+  {
+    "method": "POST",
+    "path": "/jwt/key/mapping/delete",
+    "operation_id": "delete_jwt_key_mapping_jwt_key_mapping_delete_post",
+    "summary": "Delete Jwt Key Mapping",
+    "name": "delete_jwt_key_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/jwt/key/mapping/info",
+    "operation_id": "info_jwt_key_mapping_jwt_key_mapping_info_get",
+    "summary": "Info Jwt Key Mapping",
+    "name": "info_jwt_key_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/jwt/key/mapping/list",
+    "operation_id": "list_jwt_key_mappings_jwt_key_mapping_list_get",
+    "summary": "List Jwt Key Mappings",
+    "name": "list_jwt_key_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/jwt/key/mapping/new",
+    "operation_id": "create_jwt_key_mapping_jwt_key_mapping_new_post",
+    "summary": "Create Jwt Key Mapping",
+    "name": "create_jwt_key_mapping"
+  },
+  {
+    "method": "POST",
+    "path": "/jwt/key/mapping/update",
+    "operation_id": "update_jwt_key_mapping_jwt_key_mapping_update_post",
+    "summary": "Update Jwt Key Mapping",
+    "name": "update_jwt_key_mapping"
+  },
+  {
+    "method": "POST",
+    "path": "/compliance/eu-ai-act",
+    "operation_id": "check_eu_ai_act_compliance_compliance_eu_ai_act_post",
+    "summary": "Check Eu Ai Act Compliance",
+    "name": "check_eu_ai_act_compliance"
+  },
+  {
+    "method": "POST",
+    "path": "/compliance/gdpr",
+    "operation_id": "check_gdpr_compliance_compliance_gdpr_post",
+    "summary": "Check Gdpr Compliance",
+    "name": "check_gdpr_compliance"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/access_group",
+    "operation_id": "list_access_groups_v1_access_group_get",
+    "summary": "List Access Groups",
+    "name": "list_access_groups"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/access_group",
+    "operation_id": "create_access_group_v1_access_group_post",
+    "summary": "Create Access Group",
+    "name": "create_access_group"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/access_group/{access_group_id}",
+    "operation_id": "delete_access_group_v1_access_group__access_group_id__delete",
+    "summary": "Delete Access Group",
+    "name": "delete_access_group"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/access_group/{access_group_id}",
+    "operation_id": "get_access_group_v1_access_group__access_group_id__get",
+    "summary": "Get Access Group",
+    "name": "get_access_group"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/access_group/{access_group_id}",
+    "operation_id": "update_access_group_v1_access_group__access_group_id__put",
+    "summary": "Update Access Group",
+    "name": "update_access_group"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/unified_access_group",
+    "operation_id": "list_access_groups_v1_unified_access_group_get",
+    "summary": "List Access Groups",
+    "name": "list_unified_access_groups"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/unified_access_group",
+    "operation_id": "create_access_group_v1_unified_access_group_post",
+    "summary": "Create Access Group",
+    "name": "create_unified_access_group"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/unified_access_group/{access_group_id}",
+    "operation_id": "delete_access_group_v1_unified_access_group__access_group_id__delete",
+    "summary": "Delete Access Group",
+    "name": "delete_unified_access_group"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/unified_access_group/{access_group_id}",
+    "operation_id": "get_access_group_v1_unified_access_group__access_group_id__get",
+    "summary": "Get Access Group",
+    "name": "get_unified_access_group"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/unified_access_group/{access_group_id}",
+    "operation_id": "update_access_group_v1_unified_access_group__access_group_id__put",
+    "summary": "Update Access Group",
+    "name": "update_unified_access_group"
+  },
+  {
+    "method": "POST",
+    "path": "/upload/logo",
+    "operation_id": "upload_logo_upload_logo_post",
+    "summary": "Upload Logo",
+    "name": "upload_logo"
+  },
+  {
+    "method": "POST",
+    "path": "/upload/ui_theme_asset",
+    "operation_id": "upload_ui_theme_asset_upload_ui_theme_asset_post",
+    "summary": "Upload Ui Theme Asset",
+    "name": "upload_ui_theme_asset"
+  },
+  {
+    "method": "POST",
+    "path": "/utils/dotprompt_json_converter",
+    "operation_id": "convert_prompt_file_to_json_utils_dotprompt_json_converter_post",
+    "summary": "Convert Prompt File To Json",
+    "name": "convert_prompt_file_to_json"
+  },
+  {
+    "method": "POST",
+    "path": "/claude-code/plugins/upload",
+    "operation_id": "upload_plugin_claude_code_plugins_upload_post",
+    "summary": "Upload Plugin",
+    "name": "upload_plugin"
+  },
+  {
+    "method": "GET",
+    "path": "/claude-code/plugins/{plugin_name}/archive/{digest}.zip",
+    "operation_id": "download_plugin_archive_claude_code_plugins__plugin_name__archive__digest__zip_get",
+    "summary": "Download Plugin Archive",
+    "name": "download_plugin_archive"
   }
 ]

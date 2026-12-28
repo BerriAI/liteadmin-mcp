@@ -18,7 +18,10 @@ PAGE_BYTES = 16_000
 ITEM_BYTES = PAGE_BYTES - 1000
 PREVIEW_BYTES = 6_000
 MAX_RESULT_BYTES = 16_000_000
-SECRET_RESULTS = {"create_key", "create_service_account_key", "regenerate_key", "regenerate_key_by_id"}
+SECRET_RESULTS = {
+    "create_key", "create_service_account_key", "regenerate_key", "regenerate_key_by_id",
+    "create_user", "bulk_create_users", "bulk_generate_team_keys",
+}
 
 
 class ResultError(ValueError):

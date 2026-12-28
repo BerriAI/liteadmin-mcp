@@ -150,7 +150,8 @@ def create_server(gateway: Gateway, *, http: bool = False, sign_in: BrowserSignI
 
     return Server("litellm-admin-mcp", version=__version__,
         instructions="Use these tools for the connected LiteLLM gateway's virtual keys, teams and members, budgets, "
-        "model deployments, MCP servers and toolsets, Skills Hub, spending, activity and request logs. Search for these tools when the user asks to inspect "
+        "model deployments, router settings, fallbacks, policies, guardrails, users, roles, projects, organizations, "
+        "MCP servers, Skills Hub, gateway settings, reporting and logs. Search for these tools when the user asks to inspect "
         "or administer those resources. Each operation requires permission on the connected gateway. Make changes only when requested. "
         "Discover exact tool schemas; arguments are grouped under body, query and path. "
         "In discovery schema mode, call describe_admin_tool before using an operation; it returns ALL supported arguments. "

@@ -74,7 +74,9 @@ async def test_default_tools_and_read_only(management):
     async with session_for(management) as session:
         names = {tool.name for tool in (await session.list_tools()).tools}
         assert {"upload_skill", "register_mcp_server", "create_mcp_server", "approve_skill_submission"} <= names
-        assert len(names - {"describe_admin_tool", "read_admin_result"}) == 55
+        assert names - {"describe_admin_tool", "read_admin_result"} == {
+            op.name for op in OPERATIONS if op.path.startswith(("/v1/mcp/", "/skill-hub/"))
+        }
     async with session_for(management, read_only=True) as session:
         names = {tool.name for tool in (await session.list_tools()).tools}
         assert {"list_skills", "get_mcp_server"} <= names

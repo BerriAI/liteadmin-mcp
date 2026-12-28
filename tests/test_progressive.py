@@ -12,6 +12,7 @@ from litellm_admin_mcp.config import Config
 from litellm_admin_mcp.gateway import AdminError, Gateway, HELPERS
 from litellm_admin_mcp.results import ResultStore
 from litellm_admin_mcp.skills import FORM_TOOLS
+from litellm_admin_mcp.uploads import FILE_TOOLS, PROMPT
 
 
 async def test_discovery_keeps_named_tools_annotations_and_complete_validation(stub):
@@ -316,8 +317,8 @@ async def test_every_reviewed_operation_retains_mapping_advanced_inputs_and_resu
                       for name in re.findall(r"\{([^}]+)\}", op.path)]
         parameters += [{"in": "query", "name": "filter", "schema": {"type": "array", "items": {"type": "string"}}}]
         definition = {"operationId": op.operation_id, "parameters": parameters}
-        if op.name in FORM_TOOLS:
-            form = {"type": "object", "properties": {"file": {}}, "required": ["file"]}
+        if op.name in FORM_TOOLS | FILE_TOOLS:
+            form = {"type": "object", "properties": {"file": {"type": "string"}}, "required": ["file"]}
             definition["requestBody"] = {"content": {"multipart/form-data": {"schema": form}}}
         elif op.method != "GET":
             definition["requestBody"] = {"required": True, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Body"}}}}
@@ -348,6 +349,9 @@ async def test_every_reviewed_operation_retains_mapping_advanced_inputs_and_resu
                     arguments["path"] = path_args
                 if op.name in FORM_TOOLS:
                     arguments["body"] = {"file": {"skill_md": "Example"}}
+                elif op.name in FILE_TOOLS:
+                    arguments["body"] = ({"prompt_text": "hello"} if op.name == PROMPT else
+                                         {"extension": "png", "image_base64": "YWJj"})
                 elif op.method != "GET":
                     arguments["body"] = {"advanced": {"enabled": False, "model_limits": {"rare/model": None, "free/model": 0}, "tags": []}}
                 jsonschema.Draft202012Validator(detail["inputSchema"]).validate(arguments)
@@ -357,7 +361,7 @@ async def test_every_reviewed_operation_retains_mapping_advanced_inputs_and_resu
                 assert request.url.path == re.sub(r"\{[^}]+\}", "fixture", op.path)
                 assert request.url.params.get_list("filter") == ["first", "second"]
                 assert request.headers["litellm-changed-by"] == "admin"
-                if op.name in FORM_TOOLS:
+                if op.name in FORM_TOOLS | FILE_TOOLS:
                     assert request.headers["content-type"].startswith("multipart/form-data")
                 elif "body" in arguments:
                     assert json.loads(request.content) == arguments["body"]

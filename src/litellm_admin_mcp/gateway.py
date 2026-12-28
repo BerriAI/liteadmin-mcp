@@ -17,6 +17,7 @@ from mcp import types
 from .catalog import BY_NAME, OPERATIONS, Operation
 from .config import Config
 from .skills import ARCHIVE_TOOLS, FORM_TOOLS, form_parts
+from .uploads import FILE_TOOLS, file_parts
 from .schema import SchemaError, discovery_schema, tool_schema
 from .results import (MAX_RESULT_BYTES, PAGE_BYTES, READ_SCHEMA, RESPONSE_SCHEMA,
                       ResultError, ResultStore, encode, page, select)
@@ -88,6 +89,8 @@ def valid_credential(value: str) -> str:
 MCP_SECRET_FIELDS = {
     "credentials", "auth_value", "headers", "static_headers", "env", "env_vars", "args", "command",
     "auth_headers", "authorization_header", "aws_secret_access_key", "aws_session_token", "health_check_error",
+    "private_key", "service_account_json", "redis_password", "redis_url", "connection_string", "database_url",
+    "extra_headers", "cookie", "cookies", "api_token", "webhook_url", "signing_key", "client_key", "key_material",
 }
 
 
@@ -101,7 +104,8 @@ def safe_result(value: Any, credential: str, *, mcp: bool = False, schema: bool 
                 result[key] = {name: safe_result(spec, credential, mcp=True, schema=True)
                                for name, spec in item.items() if isinstance(spec, (dict, bool))}
                 continue
-            if mcp and key.lower() in MCP_SECRET_FIELDS:
+            if mcp and (key.lower() in MCP_SECRET_FIELDS or key.lower().endswith(
+                    ("_password", "_api_key", "_secret", "_private_key", "_access_token", "_auth_token"))):
                 item = "[redacted]"
             elif (mcp and isinstance(item, str) and key.lower().endswith(("url", "uri", "endpoint", "issuer", "spec_path"))
                   and any(c in item for c in "@?#")):
@@ -170,7 +174,7 @@ class Gateway:
                     raise _ProfileRouteDenied("Gateway denied access to the caller profile.", 403)
                 if not 200 <= result.status_code < 300:
                     raise AdminError(f"Gateway returned HTTP {result.status_code}." + uncertain, result.status_code)
-                if result.status_code == 204 and tool == "delete_skill":
+                if result.status_code == 204 and write:
                     return {"status": 204}
                 media = result.headers.get("content-type", "").split(";")[0].strip().lower()
                 chunks, size = [], 0
@@ -189,7 +193,7 @@ class Gateway:
                 return raw
             if tool == "get_skill_content" and media == "text/markdown":
                 return {"content": raw.decode("utf-8")}
-            if tool == "export_skill_downloads" and media == "text/csv":
+            if media == "text/csv" and (tool == "export_skill_downloads" or path.endswith("/daily/activity/export")):
                 return {"csv": raw.decode("utf-8")}
             return json.loads(raw)
         except ValueError:
@@ -291,7 +295,7 @@ class Gateway:
                 if operation.get("operationId") != item.operation_id:
                     raise AdminError(f"Gateway operation changed for {item.name}; update the connector before using it.", 503)
                 try:
-                    schema = tool_schema(spec, path, operation, skill_form=item.name in FORM_TOOLS)
+                    schema = tool_schema(spec, path, operation, name=item.name)
                     schema["properties"]["response"] = RESPONSE_SCHEMA
                     jsonschema.Draft202012Validator.check_schema(schema)
                 except (SchemaError, jsonschema.SchemaError, TypeError, KeyError):
@@ -321,6 +325,8 @@ class Gateway:
         except jsonschema.ValidationError as exc:
             location = "/" + "/".join(str(p) for p in exc.absolute_path)
             raise AdminError(f"Arguments do not match the complete tool schema at {location}. Use describe_admin_tool for all accepted fields.") from None
+        if name == "describe_admin_tool" and arguments["name"] not in BY_NAME:
+            raise AdminError("This operation is not in the admin connector catalog.", 404)
         if name == "describe_admin_tool" and arguments["name"] not in authorization.tools:
             raise AdminError("This credential is not allowed to use this admin tool.", 403)
         if name in HELPERS:
@@ -380,9 +386,13 @@ class Gateway:
         path = item.path
         for field, value in arguments.get("path", {}).items():
             value = str(value)
-            if value in {"", ".", ".."} or any(c in value for c in ("/", "\\", "%", "\r", "\n", "\x00")):
+            # Only fallback model names can span multiple path segments.
+            qualified = item.path == "/fallback/{model}" and field == "model"
+            parts = value.split("/") if qualified else [value]
+            if any(part in {"", ".", ".."} or any(c in part for c in ("/", "\\", "%", "\r", "\n", "\x00"))
+                   for part in parts):
                 raise AdminError("Invalid resource identifier.")
-            path = path.replace("{" + field + "}", quote(value, safe=""))
+            path = path.replace("{" + field + "}", "/".join(quote(part, safe="") for part in parts))
         # Static routes such as /server/submissions must use their own tool grant.
         if path != item.path and any(o.method == item.method and o.path == path for o in OPERATIONS):
             raise AdminError("Invalid resource identifier.")
@@ -394,7 +404,12 @@ class Gateway:
                 query.append((field, json.dumps(part) if isinstance(part, (dict, bool)) else str(part)))
         body, headers = {}, {}
         if "body" in arguments:
-            if name in FORM_TOOLS:
+            if name in FILE_TOOLS:
+                try:
+                    body = {"files": file_parts(name, arguments["body"])}
+                except ValueError:
+                    raise AdminError("Supply a valid inline file within the size limit.") from None
+            elif name in FORM_TOOLS:
                 try:
                     body = {"files": form_parts(arguments["body"])}
                 except ValueError:
@@ -415,5 +430,9 @@ class Gateway:
         if isinstance(result, bytes):
             # Treat archives as opaque. Never run text substitutions on base64 data.
             return {"zip_base64": base64.b64encode(result).decode("ascii")}
-        sanitized = safe_result(result, credential, mcp=item.path.startswith("/v1/mcp/"))
+        sanitized = safe_result(result, credential, mcp=item.path.startswith((
+            "/v1/mcp/", "/credentials", "/config", "/get/", "/update/", "/router/", "/cache/", "/coordination_redis/",
+            "/guardrails", "/v2/guardrails", "/v1/agents", "/search_tools", "/subscription_accounts/", "/health",
+            "/callbacks/", "/audit", "/cloudzero/", "/vantage/", "/vector_store/", "/v1/vector_store/", "/settings",
+        )))
         return self._view(name, sanitized, credential, principal, view if authorization.allow_snapshots else "full", path=path)

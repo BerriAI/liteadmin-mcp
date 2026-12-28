@@ -2,7 +2,8 @@
 from copy import deepcopy
 from typing import Any
 
-from .skills import form_schema
+from .skills import FORM_TOOLS, form_schema
+from .uploads import FILE_TOOLS, file_schema
 
 
 class SchemaError(ValueError):
@@ -28,7 +29,8 @@ def resolve(spec: dict, value: dict) -> dict:
     return value
 
 
-def tool_schema(spec: dict, path_item: dict, operation: dict, *, skill_form: bool = False) -> dict:
+def tool_schema(spec: dict, path_item: dict, operation: dict, *, name: str = "") -> dict:
+    skill_form = name in FORM_TOOLS
     groups: dict[str, dict] = {}
     # Operation-level parameters override matching path-level parameters.
     parameters = {}
@@ -36,15 +38,18 @@ def tool_schema(spec: dict, path_item: dict, operation: dict, *, skill_form: boo
         param = resolve(spec, raw)
         if param.get("in") in {"path", "query"}:
             parameters[(param["in"], param["name"])] = param
-    for (location, name), param in parameters.items():
+    for (location, param_name), param in parameters.items():
         group = groups.setdefault(location, {"type": "object", "properties": {}, "additionalProperties": False})
-        group["properties"][name] = deepcopy(param.get("schema", {"type": "string"}))
+        group["properties"][param_name] = deepcopy(param.get("schema", {"type": "string"}))
         if location == "path" or param.get("required"):
-            group.setdefault("required", []).append(name)
+            group.setdefault("required", []).append(param_name)
     required = [name for name, group in groups.items() if group.get("required")]
     if "requestBody" in operation:
         body = resolve(spec, operation["requestBody"])
-        if skill_form:
+        if name in FILE_TOOLS:
+            media = body["content"]["multipart/form-data"]
+            groups["body"] = file_schema(name, resolve(spec, media["schema"]))
+        elif skill_form:
             media = body["content"]["multipart/form-data"]
             groups["body"] = form_schema(resolve(spec, media["schema"]))
         else:
@@ -52,10 +57,19 @@ def tool_schema(spec: dict, path_item: dict, operation: dict, *, skill_form: boo
             if not media:
                 raise SchemaError("Administrative tools require JSON request bodies")
             groups["body"] = deepcopy(media.get("schema", {"type": "object"}))
-        if skill_form or body.get("required"):
+        if skill_form or name in FILE_TOOLS or body.get("required"):
             required.append("body")
-    elif skill_form:
-        raise SchemaError("Missing skill upload form")
+    elif skill_form or name in FILE_TOOLS:
+        raise SchemaError("Missing upload form")
+    elif name in {"update_organization", "cache_delete"}:
+        # These two handlers parse request.json() directly, outside FastAPI's generated schema.
+        groups["body"] = ({"type": "object", "minProperties": 1, "required": ["organization_id"],
+                           "properties": {"organization_id": {"type": "string", "minLength": 1}},
+                           "additionalProperties": True} if name == "update_organization" else {
+            "type": "object", "required": ["keys"], "additionalProperties": False,
+            "properties": {"keys": {"type": "array", "minItems": 1, "items": {"type": "string"}}},
+        })
+        required.append("body")
     root = {"type": "object", "properties": groups, "additionalProperties": False}
     if required:
         root["required"] = required
@@ -70,7 +84,10 @@ def tool_schema(spec: dict, path_item: dict, operation: dict, *, skill_form: boo
             return value
         result = {}
         for key, child in value.items():
-            if key == "$ref":
+            if key in {"properties", "patternProperties", "$defs", "definitions"} and isinstance(child, dict):
+                # SCIM manager objects have a literal property named "$ref".
+                result[key] = {name: rewrite(subschema) for name, subschema in child.items()}
+            elif key == "$ref":
                 if not isinstance(child, str) or not child.startswith("#/components/schemas/"):
                     raise SchemaError("Only local schema references are supported")
                 pointer = child.removeprefix("#/components/schemas/")

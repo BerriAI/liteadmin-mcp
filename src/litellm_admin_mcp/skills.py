@@ -1,4 +1,4 @@
-"""Translate the four Skills Hub multipart forms without accepting local paths."""
+"""Translate Skills Hub and plugin multipart forms without accepting local paths."""
 import base64
 from copy import deepcopy
 from io import BytesIO
@@ -6,8 +6,8 @@ import json
 from zipfile import ZipFile
 
 
-FORM_TOOLS = {"upload_skill", "replace_skill_archive", "replace_skill_submission_archive", "scan_skill"}
-ARCHIVE_TOOLS = {"download_skill_archive", "download_skill_version", "download_skill_submission"}
+FORM_TOOLS = {"upload_plugin", "upload_skill", "replace_skill_archive", "replace_skill_submission_archive", "scan_skill"}
+ARCHIVE_TOOLS = {"download_plugin_archive", "download_skill_archive", "download_skill_version", "download_skill_submission"}
 MAX_ARCHIVE_BYTES = 10 * 1024 * 1024
 
 
